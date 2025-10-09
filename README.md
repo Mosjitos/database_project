@@ -13,4 +13,8 @@
 10. ./vendor/bin/sail artisan migrate (เช็คก่อนว่า mysql-1 รันอยู่)
 11. ./vendor/bin/sail npm run dev
 
--วิธีpullแบบได้100% ให้พิมพ์ในterminalว่า  git pull origin main
+หลังจาก set up แล้ว ครั้งต่อไปแค่ 
+1. cd database-project/
+2. ./vendor/bin/sail up -d
+3. ./vendor/bin/sail npm run dev
+- วิธีpullแบบได้100% ให้พิมพ์ในterminalว่า git pull origin main
