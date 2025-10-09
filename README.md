@@ -8,7 +8,7 @@
 5. composer install
 6. ./vendor/bin/sail npm install
 7. ./vendor/bin/sail up -d
-8. ./vendor/bin/sail artisan key:generate
+8. ./vendor/bin/sail artisan key:generate (เช็คไฟล์ .env บรรทัดที่ 3 ให้มีแค่ APP_KEY= ก่อนพิมพ์คำสั่งนี้)
 9. ./vendor/bin/sail artisan migrate (เช็คก่อนว่า mysql-1 รันอยู่)
 10. ./vendor/bin/sail npm run dev
 
