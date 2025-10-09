@@ -2,14 +2,12 @@
 
 วิธี setup หลังจาก clone แล้วให้ทำดังนี้
 1. cd database-project/
-2. composer install
- 
-3. npm install
-
-4. ./vendor/bin/sail up -d
-
-5. ./vendor/bin/sail artisan key:generate
-
-6. ./vendor/bin/sail artisan migrate
-
-7. ./vendor/bin/sail npm run dev
+2. sudo chown -R $USER:$USER .
+3. sudo apt update
+4. sudo apt install -y php8.3-xml php8.3-dom
+5. composer install
+6. ./vendor/bin/sail npm install
+7. ./vendor/bin/sail up -d
+8. ./vendor/bin/sail artisan key:generate
+9. ./vendor/bin/sail artisan migrate
+10. ./vendor/bin/sail npm run dev
