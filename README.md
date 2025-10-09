@@ -9,5 +9,5 @@
 6. ./vendor/bin/sail npm install
 7. ./vendor/bin/sail up -d
 8. ./vendor/bin/sail artisan key:generate
-9. ./vendor/bin/sail artisan migrate
+9. ./vendor/bin/sail artisan migrate (เช็คก่อนว่า mysql-1 รันอยู่)
 10. ./vendor/bin/sail npm run dev
