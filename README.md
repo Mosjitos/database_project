@@ -11,3 +11,5 @@
 8. ./vendor/bin/sail artisan key:generate
 9. ./vendor/bin/sail artisan migrate (เช็คก่อนว่า mysql-1 รันอยู่)
 10. ./vendor/bin/sail npm run dev
+
+-วิธีpullแบบได้100% ให้พิมพ์ในterminalว่า  git pull origin main
