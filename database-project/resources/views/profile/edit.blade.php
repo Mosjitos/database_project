@@ -47,7 +47,7 @@
 
             {{-- ---------- Main Content ---------- --}}
                 @if ($tab === 'info')
-                    <div class="max-w-3xl mx-auto space-y-8">
+                    <div class="max-w-3xl mx-auto">
                         @include('profile.partials.update-profile-information-form')
                         @include('profile.partials.update-profile-photo-form')
                         @include('profile.partials.update-password-form')
