@@ -1,3 +1,4 @@
+<div class="p-6 sm:p-8 bg-white dark:bg-gray-800 shadow-lg sm:rounded-xl transition">
 <h3 class="text-lg font-semibold mb-4 text-gray-700 dark:text-gray-200">📦 Your Orders</h3>
 
 <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
@@ -28,3 +29,4 @@
         </tr>
     </tbody>
 </table>
+</div>

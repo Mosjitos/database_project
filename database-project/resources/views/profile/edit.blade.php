@@ -1,54 +1,68 @@
 <x-app-layout>
-  
-
-    <div class="py-12">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
 
-            {{-- Navbar Tabs --}}
-            <div class="bg-white dark:bg-gray-800 shadow sm:rounded-lg">
-                <nav class="flex space-x-4 p-4">
+            {{-- ---------- Tabs Navbar ---------- --}}
+            <div class="bg-white dark:bg-gray-800 shadow-md rounded-lg overflow-hidden">
+                <nav class="flex flex-wrap sm:flex-nowrap justify-around sm:justify-start gap-2 sm:gap-6 p-4 border-b border-[#DBE2EF]">
+                    @php
+                        $tab = request('tab', 'info');
+                    @endphp
+
                     <a href="{{ route('profile.edit', ['tab' => 'info']) }}"
-                       class="{{ request('tab', 'info') === 'info' ? 'text-indigo-600 font-semibold' : 'text-gray-600 dark:text-gray-400 hover:text-indigo-400' }}">
-                       🧍 Profile Information
+                       class="px-3 py-2 rounded-md text-sm font-semibold transition
+                              {{ $tab === 'info'
+                                  ? 'bg-[#3F72AF] text-white shadow'
+                                  : 'text-[#112D4E] hover:text-[#3F72AF] hover:bg-[#DBE2EF]' }}">
+                        🧍 Profile Information
                     </a>
+
                     <a href="{{ route('profile.edit', ['tab' => 'orders']) }}"
-                       class="{{ request('tab') === 'orders' ? 'text-indigo-600 font-semibold' : 'text-gray-600 dark:text-gray-400 hover:text-indigo-400' }}">
-                       📦 Orders
+                       class="px-3 py-2 rounded-md text-sm font-semibold transition
+                              {{ $tab === 'orders'
+                                  ? 'bg-[#3F72AF] text-white shadow'
+                                  : 'text-[#112D4E] hover:text-[#3F72AF] hover:bg-[#DBE2EF]' }}">
+                        📦 Orders
                     </a>
+
                     <a href="{{ route('profile.edit', ['tab' => 'payments']) }}"
-                       class="{{ request('tab') === 'payments' ? 'text-indigo-600 font-semibold' : 'text-gray-600 dark:text-gray-400 hover:text-indigo-400' }}">
-                       💳 Payment Methods
+                       class="px-3 py-2 rounded-md text-sm font-semibold transition
+                              {{ $tab === 'payments'
+                                  ? 'bg-[#3F72AF] text-white shadow'
+                                  : 'text-[#112D4E] hover:text-[#3F72AF] hover:bg-[#DBE2EF]' }}">
+                        💳 Payment Methods
                     </a>
-                    <!-- <a href="{{ route('profile.edit', ['tab' => 'wishlist']) }}"
-                       class="{{ request('tab') === 'wishlist' ? 'text-indigo-600 font-semibold' : 'text-gray-600 dark:text-gray-400 hover:text-indigo-400' }}">
-                       ❤️ Wishlist
-                    </a> -->
+
+                    {{-- ถ้าอยากเปิด wishlist ในอนาคต --}}
+                    {{-- 
+                    <a href="{{ route('profile.edit', ['tab' => 'wishlist']) }}"
+                       class="px-3 py-2 rounded-md text-sm font-semibold transition
+                              {{ $tab === 'wishlist'
+                                  ? 'bg-[#3F72AF] text-white shadow'
+                                  : 'text-[#112D4E] hover:text-[#3F72AF] hover:bg-[#DBE2EF]' }}">
+                        ❤️ Wishlist
+                    </a>
+                    --}}
                 </nav>
             </div>
 
-            {{-- Main Content --}}
-            <div class="p-4 sm:p-8 bg-white dark:bg-gray-800 shadow sm:rounded-lg">
-
-                @if (request('tab', 'info') === 'info')
-                    <div class="max-w-xl">
+            {{-- ---------- Main Content ---------- --}}
+                @if ($tab === 'info')
+                    <div class="max-w-3xl mx-auto space-y-8">
                         @include('profile.partials.update-profile-information-form')
                         @include('profile.partials.update-profile-photo-form')
                         @include('profile.partials.update-password-form')
                         @include('profile.partials.delete-user-form')
                     </div>
 
-                @elseif (request('tab') === 'orders')
-                    @include('profile.partials.orders-list')
+                @elseif ($tab === 'orders')
+                    <div class="max-w-3xl mx-auto">
+                        @include('profile.partials.orders-list')
+                    </div>
 
-                @elseif (request('tab') === 'payments')
-                    @include('profile.partials.payment-methods')
-
-                <!-- @elseif (request('tab') === 'wishlist')
-                    <h3 class="text-lg font-semibold mb-4 text-gray-700 dark:text-gray-200">❤️ Wishlist</h3>
-                    <p class="text-gray-500 dark:text-gray-400">ยังไม่มีสินค้าใน Wishlist ของคุณ</p> -->
+                @elseif ($tab === 'payments')
+                    <div class="max-w-3xl mx-auto">
+                        @include('profile.partials.payment-methods')
+                    </div>
                 @endif
-
-            </div>
         </div>
-    </div>
 </x-app-layout>
