@@ -16,9 +16,57 @@ class ProfileController extends Controller
      */
     public function edit(Request $request): View
     {
-        return view('profile.edit', [
-            'user' => $request->user(),
-        ]);
+        $user = $request->user();
+        $tab = $request->query('tab', 'info'); // Default tab
+        $status = $request->query('status', 'all'); // Default filter
+
+        // ดึงข้อมูลตามแท็บ
+        $orders = collect();
+        $paymentMethods = collect();
+
+        if ($tab === 'orders') {
+            // Mock orders 
+            $orders = collect([
+                [
+                    'id' => 1001,
+                    'date' => '2025-10-05',
+                    'total' => 49.99,
+                    'status' => 'completed',
+                    'items' => [
+                        [
+                            'game' => 'Elden Ring',
+                            'key' => 'ABCD-EFGH-IJKL-MNOP',
+                            'price' => 49.99,
+                        ],
+                    ],
+                ],
+                [
+                    'id' => 1002,
+                    'date' => '2025-09-28',
+                    'total' => 19.99,
+                    'status' => 'pending',
+                    'items' => [
+                        [
+                            'game' => 'Hades II',
+                            'key' => 'WXYZ-1234-ABCD-5678',
+                            'price' => 19.99,
+                        ],
+                    ],
+                ],
+            ]);
+
+            // รองรับ filter ด้วย
+            if ($status !== 'all') {
+                $orders = $orders->where('status', $status);
+            }
+        }
+
+
+        if ($tab === 'payments') {
+            $paymentMethods = $user->paymentMethods ?? collect();
+        }
+
+        return view('profile.edit', compact('user', 'tab', 'orders', 'status', 'paymentMethods'));
     }
 
     /**

@@ -47,7 +47,7 @@
 
             {{-- ---------- Main Content ---------- --}}
                 @if ($tab === 'info')
-                    <div class="max-w-3xl mx-auto space-y-8">
+                    <div class="w-full max-w-5xl mx-auto px-6">
                         @include('profile.partials.update-profile-information-form')
                         @include('profile.partials.update-profile-photo-form')
                         @include('profile.partials.update-password-form')
@@ -55,12 +55,12 @@
                     </div>
 
                 @elseif ($tab === 'orders')
-                    <div class="max-w-3xl mx-auto">
+                    <div class="w-full max-w-5xl mx-auto px-6">
                         @include('profile.partials.orders-list')
                     </div>
 
                 @elseif ($tab === 'payments')
-                    <div class="max-w-3xl mx-auto">
+                    <div class="w-full max-w-5xl mx-auto px-6">
                         @include('profile.partials.payment-methods')
                     </div>
                 @endif
