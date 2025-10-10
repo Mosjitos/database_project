@@ -45,8 +45,8 @@
 
                 <!-- @elseif (request('tab') === 'wishlist')
                     <h3 class="text-lg font-semibold mb-4 text-gray-700 dark:text-gray-200">❤️ Wishlist</h3>
-                    <p class="text-gray-500 dark:text-gray-400">ยังไม่มีสินค้าใน Wishlist ของคุณ</p>
-                @endif -->
+                    <p class="text-gray-500 dark:text-gray-400">ยังไม่มีสินค้าใน Wishlist ของคุณ</p> -->
+                @endif
 
             </div>
         </div>
