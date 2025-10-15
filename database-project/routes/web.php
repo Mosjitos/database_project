@@ -29,7 +29,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/products', [ProductController::class, 'index'])->name('products.index');
 
     // 🛒 Cart (Test)
-    Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
+   Route::get('/cart', [CartController::class, 'showCart'])->name('cart.index');
+    Route::get('/cart', [CartController::class, 'showCart'])->name('cart.index');
+Route::get('/cart/add/{id}', [CartController::class, 'addToCart'])->name('cart.add');
+Route::get('/cart/remove/{id}', [CartController::class, 'removeFromCart'])->name('cart.remove');
+Route::get('/cart/increase/{id}', [CartController::class, 'increaseQuantity'])->name('cart.increase');
+Route::get('/cart/decrease/{id}', [CartController::class, 'decreaseQuantity'])->name('cart.decrease');
 });
 
 // Auth routes (register, login, etc.)
