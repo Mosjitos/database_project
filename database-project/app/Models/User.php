@@ -22,6 +22,7 @@ class User extends Authenticatable
         'email',
         'password',
         'profile_photo',
+        'role',
     ];
 
     /**
@@ -46,4 +47,10 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    public function isAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
+
 }
