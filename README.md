@@ -17,4 +17,5 @@
 1. cd database-project/
 2. ./vendor/bin/sail up -d
 3. ./vendor/bin/sail npm run dev
+4. ./vendor/bin/sail artisan migrate
 - วิธีpullแบบได้100% ให้พิมพ์ในterminalว่า git pull origin main
