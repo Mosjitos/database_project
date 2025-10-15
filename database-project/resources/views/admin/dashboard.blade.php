@@ -9,17 +9,17 @@
 
         {{-- ---------- Overview Stats ---------- --}}
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
-            <a href="{{ route('admin.products') }}" class="block bg-[#F9F7F7] hover:bg-[#DBE2EF] dark:bg-gray-700/40 p-6 rounded-lg shadow transition">
+            <a href="{{ route('admin.products.index') }}" class="block bg-[#F9F7F7] hover:bg-[#DBE2EF] dark:bg-gray-700/40 p-6 rounded-lg shadow transition">
                 <h3 class="text-lg font-semibold text-[#112D4E] dark:text-[#DBE2EF]">📦 Total Products</h3>
                 <p class="mt-2 text-4xl font-bold text-[#3F72AF]">{{ $productsCount }}</p>
             </a>
 
-            <a href="{{ route('admin.orders') }}" class="block bg-[#F9F7F7] hover:bg-[#DBE2EF] dark:bg-gray-700/40 p-6 rounded-lg shadow transition">
+            <a href="{{ route('admin.orders.index') }}" class="block bg-[#F9F7F7] hover:bg-[#DBE2EF] dark:bg-gray-700/40 p-6 rounded-lg shadow transition">
                 <h3 class="text-lg font-semibold text-[#112D4E] dark:text-[#DBE2EF]">🛒 Orders Completed</h3>
                 <p class="mt-2 text-4xl font-bold text-green-600">{{ $completedOrdersCount }}</p>
             </a>
 
-            <a href="{{ route('admin.users') }}" class="block bg-[#F9F7F7] hover:bg-[#DBE2EF] dark:bg-gray-700/40 p-6 rounded-lg shadow transition">
+            <a href="{{ route('admin.users.index') }}" class="block bg-[#F9F7F7] hover:bg-[#DBE2EF] dark:bg-gray-700/40 p-6 rounded-lg shadow transition">
                 <h3 class="text-lg font-semibold text-[#112D4E] dark:text-[#DBE2EF]">👥 Total Users</h3>
                 <p class="mt-2 text-4xl font-bold text-yellow-600">{{ \App\Models\User::count() }}</p>
             </a>
@@ -32,7 +32,7 @@
                 <h2 class="text-2xl font-semibold text-[#112D4E] dark:text-[#DBE2EF] flex items-center gap-2">
                     🧾 Recent Orders
                 </h2>
-                <a href="{{ route('admin.orders') }}"
+                <a href="{{ route('admin.orders.index') }}"
                    class="text-sm font-medium text-[#3F72AF] hover:text-[#112D4E] transition">
                     View all →
                 </a>
