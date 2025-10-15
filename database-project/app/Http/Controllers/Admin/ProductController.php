@@ -46,7 +46,7 @@ class ProductController extends Controller
         $platforms = Product::distinct()->pluck('platform')->filter();
         $discounts = Discount::all();
 
-        return view('admin.products.products', compact('products', 'platforms', 'discounts'));
+        return view('admin.products.index', compact('products', 'platforms', 'discounts'));
     }
 
     public function store(Request $request)

@@ -52,6 +52,10 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     // ==================== USERS MANAGEMENT ====================
     Route::prefix('users')->name('users.')->group(function () {
         Route::get('/', [AdminUserController::class, 'index'])->name('index');
+        Route::get('/create', [AdminUserController::class, 'create'])->name('create');
+        Route::post('/', [AdminUserController::class, 'store'])->name('store');
+        Route::get('/{id}/edit', [AdminUserController::class, 'edit'])->name('edit');
+        Route::put('/{id}', [AdminUserController::class, 'update'])->name('update');
         Route::patch('/{id}/role', [AdminUserController::class, 'updateRole'])->name('updateRole');
         Route::delete('/{id}', [AdminUserController::class, 'destroy'])->name('destroy');
     });

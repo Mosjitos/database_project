@@ -11,6 +11,10 @@
                 </p>
             </div>
             <div class="flex gap-2">
+                <a href="{{ route('admin.dashboard') }}"
+                    class="text-sm text-[#3F72AF] hover:text-[#112D4E] font-semibold transition px-3 py-2 border border-[#3F72AF] rounded">
+                    ← Back
+                </a>
                 <a href="{{ route('admin.products.export') }}" 
                     class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg font-semibold shadow-md transition">
                     📥 Export CSV

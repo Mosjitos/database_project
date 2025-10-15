@@ -1,9 +1,15 @@
 <x-app-layout>
     <div class="max-w-7xl mx-auto p-8 bg-white dark:bg-gray-800 rounded-xl shadow-md space-y-8">
         <div class="flex justify-between items-center border-b border-[#DBE2EF] pb-4">
-            <h1 class="text-3xl font-bold text-[#112D4E] dark:text-[#DBE2EF]">📦 Manage Orders</h1>
-            <a href="{{ route('admin.dashboard') }}"
-                class="text-sm text-[#3F72AF] hover:text-[#112D4E] font-semibold transition">← Back to Dashboard</a>
+            <h1 class="text-3xl font-bold text-[#112D4E] dark:text-[#DBE2EF]">
+                📦 Manage Orders
+            </h1>
+            <div class="flex gap-2">
+                <a href="{{ route('admin.dashboard') }}"
+                    class="text-sm text-[#3F72AF] hover:text-[#112D4E] font-semibold transition px-3 py-2 border border-[#3F72AF] rounded">
+                    ← Back
+                </a>
+            </div>
         </div>
 
         @if (session('success'))
