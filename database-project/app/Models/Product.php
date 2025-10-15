@@ -17,4 +17,8 @@ class Product extends Model
         'platform',
         'image_url',
     ];
+
+    protected $attributes = [
+        'status' => 'active',
+    ];
 }
