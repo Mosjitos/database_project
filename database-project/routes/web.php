@@ -4,7 +4,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\CartController;
-use App\Http\Controllers\Admin\AdminController;
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
@@ -20,32 +20,53 @@ Route::get('/', function () {
 Route::get('/search', [ProductController::class, 'search'])->name('search');
 
 // 🛠 Admin Routes (เฉพาะ admin)
-Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
-    Route::get('/', [AdminController::class, 'index'])->name('admin.dashboard');
+Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     
-    // Products
-    Route::get('/products', [AdminProductController::class, 'index'])->name('admin.products');
-    Route::post('/products', [AdminProductController::class, 'store'])->name('admin.products.store');
-    Route::get('/products/{id}/edit', [AdminProductController::class, 'edit'])->name('admin.products.edit');
-    Route::put('/products/{id}', [AdminProductController::class, 'update'])->name('admin.products.update');
-    Route::delete('/products/{id}', [AdminProductController::class, 'destroy'])->name('admin.products.destroy');
+    // Dashboard
+    Route::get('/', [AdminController::class, 'index'])->name('dashboard');
     
-    // Product Keys
-    Route::get('/products/{productId}/keys', [AdminProductKeyController::class, 'index'])->name('admin.product-keys.index');
-    Route::post('/products/{productId}/keys', [AdminProductKeyController::class, 'store'])->name('admin.product-keys.store');
-    Route::delete('/product-keys/{id}', [AdminProductKeyController::class, 'destroy'])->name('admin.product-keys.destroy');
-    Route::get('/products/{productId}/keys/export', [AdminProductKeyController::class, 'export'])->name('admin.product-keys.export');
-    // Users
-    Route::get('/users', [AdminUserController::class, 'index'])->name('admin.users');
-    Route::patch('/users/{id}/role', [AdminUserController::class, 'updateRole'])->name('admin.users.updateRole');
-    Route::delete('/users/{id}', [AdminUserController::class, 'destroy'])->name('admin.users.destroy');
-
-    // Orders
-    Route::get('/orders', [AdminOrderController::class, 'index'])->name('admin.orders');
-    Route::patch('/orders/{id}/status', [AdminOrderController::class, 'updateStatus'])->name('admin.orders.updateStatus');
+    // ==================== PRODUCTS MANAGEMENT ====================
+    Route::prefix('products')->name('products.')->group(function () {
+        // Main CRUD
+        Route::get('/', [AdminProductController::class, 'index'])->name('index');
+        Route::post('/', [AdminProductController::class, 'store'])->name('store');
+        Route::get('/{id}/edit', [AdminProductController::class, 'edit'])->name('edit');
+        Route::put('/{id}', [AdminProductController::class, 'update'])->name('update');
+        Route::delete('/{id}', [AdminProductController::class, 'destroy'])->name('destroy');
+        
+        // Additional Product Actions
+        Route::delete('/bulk-destroy', [AdminProductController::class, 'bulkDestroy'])->name('bulk-destroy');
+        Route::get('/export', [AdminProductController::class, 'export'])->name('export');
+        Route::get('/statistics', [AdminProductController::class, 'statistics'])->name('statistics');
+    });
+    
+    // ==================== PRODUCT KEYS MANAGEMENT ====================
+    Route::prefix('product-keys')->name('product-keys.')->group(function () {
+        Route::get('/{productId}', [AdminProductKeyController::class, 'index'])->name('index');
+        Route::post('/{productId}', [AdminProductKeyController::class, 'store'])->name('store');
+        Route::delete('/{id}', [AdminProductKeyController::class, 'destroy'])->name('destroy');
+        Route::post('/{productId}/generate', [AdminProductKeyController::class, 'generateKeys'])->name('generate');
+        Route::get('/{productId}/export', [AdminProductKeyController::class, 'export'])->name('export');
+    });
+    
+    // ==================== USERS MANAGEMENT ====================
+    Route::prefix('users')->name('users.')->group(function () {
+        Route::get('/', [AdminUserController::class, 'index'])->name('index');
+        Route::get('/create', [AdminUserController::class, 'create'])->name('create');
+        Route::post('/', [AdminUserController::class, 'store'])->name('store');
+        Route::get('/{id}/edit', [AdminUserController::class, 'edit'])->name('edit');
+        Route::put('/{id}', [AdminUserController::class, 'update'])->name('update');
+        Route::patch('/{id}/role', [AdminUserController::class, 'updateRole'])->name('updateRole');
+        Route::delete('/{id}', [AdminUserController::class, 'destroy'])->name('destroy');
+    });
+    
+    // ==================== ORDERS MANAGEMENT ====================
+    Route::prefix('orders')->name('orders.')->group(function () {
+        Route::get('/', [AdminOrderController::class, 'index'])->name('index');
+        Route::get('/{id}', [AdminOrderController::class, 'show'])->name('show');
+        Route::patch('/{id}/status', [AdminOrderController::class, 'updateStatus'])->name('updateStatus');
+    });
 });
-
-
 
 // 🔐 Authenticated User Routes
 Route::middleware('auth')->group(function () {
