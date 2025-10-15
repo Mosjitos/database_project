@@ -18,5 +18,24 @@ class Product extends Model
         'image_url',
         'stock',
     ];
-    
+
+    public function discount()
+    {
+        return $this->belongsTo(Discount::class);
+    }
+
+    public function productKeys()
+    {
+        return $this->hasMany(ProductKey::class);
+    }
+
+    public function orderItems()
+    {
+        return $this->hasMany(OrderItem::class);
+    }
+
+    public function cartItems()
+    {
+        return $this->hasMany(CartItem::class);
+    }
 }
