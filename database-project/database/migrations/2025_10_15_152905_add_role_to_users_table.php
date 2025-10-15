@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            $table->string('role')->default('user')->after('email'); // ✨ เพิ่มฟิลด์ role
+            $table->string('role')->default('user')->after('email');
         });
     }
 

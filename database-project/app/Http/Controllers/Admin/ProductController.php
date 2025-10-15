@@ -24,6 +24,7 @@ class ProductController extends Controller
             'platform' => 'nullable|string|max:255',
             'image_url' => 'nullable|string',
             'description' => 'nullable|string',
+            'stock' => 'nullable|integer|min:0',
         ]);
 
         Product::create($request->all());

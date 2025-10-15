@@ -16,9 +16,6 @@ class Product extends Model
         'price',
         'platform',
         'image_url',
-    ];
-
-    protected $attributes = [
-        'status' => 'active',
+        'stock',
     ];
 }
