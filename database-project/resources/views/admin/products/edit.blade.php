@@ -38,7 +38,7 @@
                         </div>
                         <div>
                             <p class="text-xs text-gray-500 dark:text-gray-400 uppercase font-semibold">Price</p>
-                            <p class="text-lg font-bold text-[#3F72AF]">${{ number_format($product->price, 2) }}</p>
+                            <p class="text-lg font-bold text-[#3F72AF]">฿{{ number_format($product->price, 2) }}</p>
                         </div>
                         <div>
                             <p class="text-xs text-gray-500 dark:text-gray-400 uppercase font-semibold">Stock</p>
@@ -106,7 +106,7 @@
 
                     <div>
                         <label class="block text-sm font-medium text-[#112D4E] dark:text-[#DBE2EF] mb-2">
-                            Price ($) *
+                            Price (฿) *
                         </label>
                         <input type="number" name="price" value="{{ $product->price }}" step="0.01" min="0" required
                             class="w-full border border-[#DBE2EF] rounded-md px-3 py-2 text-[#112D4E] dark:bg-gray-800 dark:text-white dark:border-gray-600 @error('price') border-red-500 @enderror"

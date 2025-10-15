@@ -29,7 +29,7 @@
                             {{ $order->user->name ?? 'Unknown' }}
                         </td>
                         <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300">
-                            ${{ number_format($order->total, 2) }}
+                            ฿{{ number_format($order->total, 2) }}
                         </td>
                         <td class="px-4 py-3 text-sm">
                             <form method="POST" action="{{ route('admin.orders.updateStatus', $order->id) }}">

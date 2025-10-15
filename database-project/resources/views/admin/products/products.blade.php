@@ -152,7 +152,7 @@
                                 {{ $product->platform ?? '-' }}
                             </td>
                             <td class="px-4 py-3 text-sm text-gray-700 dark:text-gray-300 font-semibold">
-                                ${{ number_format($product->price, 2) }}
+                                ฿{{ number_format($product->price, 2) }}
                             </td>
                             <td class="px-4 py-3 text-sm">
                                 @if ($product->stock > 5)
