@@ -15,11 +15,14 @@ Route::get('/', function () {
 // 🔍 Search page (public)
 Route::get('/search', [ProductController::class, 'search'])->name('search');
 
-Route::middleware(['auth', 'admin'])->group(function () {
-    Route::get('/admin', [AdminController::class, 'index'])->name('admin.dashboard');
+// 🛠 Admin Routes (เฉพาะ admin)
+Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
+    Route::get('/', [AdminController::class, 'index'])->name('admin.dashboard');
+    Route::get('/products', [AdminController::class, 'products'])->name('admin.products');
 });
 
-// 🔐 Protected routes (ต้องล็อกอิน)
+
+// 🔐 Authenticated User Routes
 Route::middleware('auth')->group(function () {
     // 👤 Profile
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
@@ -33,7 +36,7 @@ Route::middleware('auth')->group(function () {
     // 🛍️ Products (Test)
     Route::get('/products', [ProductController::class, 'index'])->name('products.index');
 
-    // 🛒 Cart (Test)
+    // 🛒 Cart
     Route::get('/cart', [CartController::class, 'showCart'])->name('cart.index');
     Route::get('/cart/add/{id}', [CartController::class, 'addToCart'])->name('cart.add');
     Route::get('/cart/remove/{id}', [CartController::class, 'removeFromCart'])->name('cart.remove');

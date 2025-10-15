@@ -3,11 +3,10 @@
         <div class="flex items-center justify-between h-16">
             
             {{-- ---------- Left: Logo + Home ---------- --}}
-            <div class="flex items-center">
+            <div class="flex items-center space-x-4">
                 <a href="{{ route('home') }}">
                     <x-application-logo class="block h-9 w-auto fill-current text-[#F9F7F7]" />
                 </a>
-               
             </div>
 
             {{-- ---------- Center: Search Bar ---------- --}}
@@ -54,6 +53,14 @@
                             <x-dropdown-link :href="route('profile.edit')">
                                 {{ __('Profile') }}
                             </x-dropdown-link>
+
+                            {{-- 🧭 Shortcut to Admin Panel --}}
+                            @if (Auth::user()->role === 'admin')
+                                <x-dropdown-link :href="route('admin.dashboard')">
+                                    {{ __('Admin Panel') }}
+                                </x-dropdown-link>
+                            @endif
+
                             <form method="POST" action="{{ route('logout') }}">
                                 @csrf
                                 <x-dropdown-link :href="route('logout')"
