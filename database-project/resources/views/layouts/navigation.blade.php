@@ -4,7 +4,7 @@
             
             {{-- ---------- Left: Logo + Home ---------- --}}
             <div class="flex items-center">
-                <a href="{{ route('dashboard') }}">
+                <a href="{{ route('home') }}">
                     <x-application-logo class="block h-9 w-auto fill-current text-[#F9F7F7]" />
                 </a>
                

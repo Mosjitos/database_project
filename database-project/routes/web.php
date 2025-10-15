@@ -4,15 +4,20 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\CartController;
+use App\Http\Controllers\AdminController;
 use Illuminate\Support\Facades\Route;
 
 // 🏠 Home page (public)
 Route::get('/', function () {
-    return view('dashboard');
-})->name('dashboard');
+    return view('home');
+})->name('home');
 
 // 🔍 Search page (public)
 Route::get('/search', [ProductController::class, 'search'])->name('search');
+
+Route::middleware(['auth', 'admin'])->group(function () {
+    Route::get('/admin', [AdminController::class, 'index'])->name('admin.dashboard');
+});
 
 // 🔐 Protected routes (ต้องล็อกอิน)
 Route::middleware('auth')->group(function () {
@@ -29,12 +34,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/products', [ProductController::class, 'index'])->name('products.index');
 
     // 🛒 Cart (Test)
-   Route::get('/cart', [CartController::class, 'showCart'])->name('cart.index');
     Route::get('/cart', [CartController::class, 'showCart'])->name('cart.index');
-Route::get('/cart/add/{id}', [CartController::class, 'addToCart'])->name('cart.add');
-Route::get('/cart/remove/{id}', [CartController::class, 'removeFromCart'])->name('cart.remove');
-Route::get('/cart/increase/{id}', [CartController::class, 'increaseQuantity'])->name('cart.increase');
-Route::get('/cart/decrease/{id}', [CartController::class, 'decreaseQuantity'])->name('cart.decrease');
+    Route::get('/cart/add/{id}', [CartController::class, 'addToCart'])->name('cart.add');
+    Route::get('/cart/remove/{id}', [CartController::class, 'removeFromCart'])->name('cart.remove');
+    Route::get('/cart/increase/{id}', [CartController::class, 'increaseQuantity'])->name('cart.increase');
+    Route::get('/cart/decrease/{id}', [CartController::class, 'decreaseQuantity'])->name('cart.decrease');
 });
 
 // Auth routes (register, login, etc.)
