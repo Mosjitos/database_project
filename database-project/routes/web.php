@@ -8,6 +8,7 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
+use App\Http\Controllers\Admin\ProductKeyController as AdminProductKeyController;
 use Illuminate\Support\Facades\Route;
 
 // 🏠 Home page (public)
@@ -21,11 +22,19 @@ Route::get('/search', [ProductController::class, 'search'])->name('search');
 // 🛠 Admin Routes (เฉพาะ admin)
 Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
     Route::get('/', [AdminController::class, 'index'])->name('admin.dashboard');
+    
     // Products
     Route::get('/products', [AdminProductController::class, 'index'])->name('admin.products');
     Route::post('/products', [AdminProductController::class, 'store'])->name('admin.products.store');
-    Route::delete('/products/{id}', [AdminProductController::class, 'destroy'])->name('admin.products.destroy');
+    Route::get('/products/{id}/edit', [AdminProductController::class, 'edit'])->name('admin.products.edit');
     Route::put('/products/{id}', [AdminProductController::class, 'update'])->name('admin.products.update');
+    Route::delete('/products/{id}', [AdminProductController::class, 'destroy'])->name('admin.products.destroy');
+    
+    // Product Keys
+    Route::get('/products/{productId}/keys', [AdminProductKeyController::class, 'index'])->name('admin.product-keys.index');
+    Route::post('/products/{productId}/keys', [AdminProductKeyController::class, 'store'])->name('admin.product-keys.store');
+    Route::delete('/product-keys/{id}', [AdminProductKeyController::class, 'destroy'])->name('admin.product-keys.destroy');
+    Route::get('/products/{productId}/keys/export', [AdminProductKeyController::class, 'export'])->name('admin.product-keys.export');
     // Users
     Route::get('/users', [AdminUserController::class, 'index'])->name('admin.users');
     Route::patch('/users/{id}/role', [AdminUserController::class, 'updateRole'])->name('admin.users.updateRole');
