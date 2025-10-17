@@ -25,7 +25,7 @@ class ProductKey extends Model
         return $this->belongsTo(Product::class);
     }
 
-    public function orderItem()
+    public function orderItems()
     {
         return $this->belongsTo(OrderItem::class, 'assigned_to_order_item_id');
     }

@@ -4,7 +4,12 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use App\Models\User;
+use App\Models\Product;
+use App\Models\ProductKey;
+use App\Models\OrderItem;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class OrderController extends Controller
 {
@@ -98,5 +103,105 @@ class OrderController extends Controller
         return redirect()->route('admin.orders.index')->with('success', "✅ Order #{$order->id} updated successfully!");
     }
 
+    public function create()
+    {
+        $users = User::orderBy('name')->get();
+        $products = Product::where('stock', '>', 0)->orderBy('name')->get();
+        
+        return response()->json([
+            'users' => $users,
+            'products' => $products
+        ]);
+    }
 
+    public function store(Request $request)
+    {
+        $request->validate([
+            'user_id' => 'required|exists:users,id',
+            'products' => 'required|array|min:1',
+            'products.*.product_id' => 'required|exists:products,id',
+            'products.*.quantity' => 'required|integer|min:1',
+            'status' => 'required|in:pending,paid,complete,cancel',
+        ]);
+
+        try {
+            DB::beginTransaction();
+
+            $user = User::findOrFail($request->user_id);
+            $products = $request->products;
+            $total = 0;
+            $orderItems = [];
+
+            // คำนวณราคารวมและตรวจสอบสินค้า + stock
+            foreach ($products as $productData) {
+                $product = Product::findOrFail($productData['product_id']);
+                $quantity = (int)$productData['quantity'];
+                
+                // ตรวจสอบ stock เพียงพอหรือไม่
+                if ($product->stock < $quantity) {
+                    throw new \Exception("Product '{$product->name}' has insufficient stock! Available: {$product->stock}, Requested: {$quantity}");
+                }
+
+                $itemTotal = $product->price * $quantity;
+                $total += $itemTotal;
+                
+                $orderItems[] = [
+                    'product_id' => $product->id,
+                    'product' => $product,
+                    'unit_price' => $product->price,
+                    'quantity' => $quantity,
+                ];
+            }
+
+            // สร้าง Order
+            $order = Order::create([
+                'user_id' => $user->id,
+                'status' => $request->status,
+                'total' => $total,
+            ]);
+
+            // สร้าง Order Items และ assign Product Keys
+            foreach ($orderItems as $itemData) {
+                $product = $itemData['product'];
+                $quantity = $itemData['quantity'];
+
+                // หาคีย์ที่ยังไม่ใช้ตามจำนวนที่ต้องการ
+                $availableKeys = ProductKey::where('product_id', $product->id)
+                    ->where('is_used', false)
+                    ->limit($quantity)
+                    ->get();
+
+                if ($availableKeys->count() < $quantity) {
+                    throw new \Exception("Not enough product keys available for '{$product->name}'. Need: {$quantity}, Available: {$availableKeys->count()}");
+                }
+
+                // สร้าง OrderItem สำหรับแต่ละ key
+                foreach ($availableKeys as $key) {
+                    $key->update(['is_used' => true]);
+                    
+                    OrderItem::create([
+                        'order_id' => $order->id,
+                        'product_id' => $product->id,
+                        'product_key_id' => $key->id,
+                        'unit_price' => $itemData['unit_price'],
+                        'quantity' => 1, // แต่ละ OrderItem = 1 key
+                    ]);
+                }
+
+                // ลด stock
+                $product->decrement('stock', $quantity);
+            }
+
+            DB::commit();
+
+            return redirect()->route('admin.orders.index')
+                ->with('success', "✅ Order #{$order->id} created successfully for {$user->name}! Total: ฿" . number_format($total, 2));
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return back()
+                ->with('error', 'Failed to create order: ' . $e->getMessage())
+                ->withInput();
+        }
+    }
 }
