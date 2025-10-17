@@ -52,12 +52,32 @@ class OrderController extends Controller
             'status' => 'required|in:pending,paid,complete,cancel',
         ]);
 
-        $order = Order::findOrFail($id);
+        $order = Order::with('orderItems.productKey', 'orderItems.product')->findOrFail($id);
         $oldStatus = $order->status;
-        $order->update(['status' => $validated['status']]);
+        $newStatus = $validated['status'];
 
-        return back()->with('success', "✅ Order #{$order->id} status updated from '{$oldStatus}' → '{$order->status}'.");
+        // ตรวจสอบ: ถ้าเปลี่ยนจากสถานะอื่น → cancel
+        if ($newStatus === 'cancel' && $oldStatus !== 'cancel') {
+            foreach ($order->orderItems as $item) {
+                // คืน key กลับ (ถ้ามี)
+                if ($item->productKey) {
+                    $item->productKey->update([
+                        'is_used' => false,
+                        'assigned_to_order_item_id' => null,
+                    ]);
+                }
+
+                // คืน stock ของสินค้านั้น
+                $item->product->increment('stock', $item->quantity);
+            }
+        }
+
+        // ✏️ อัปเดตสถานะคำสั่งซื้อ
+        $order->update(['status' => $newStatus]);
+
+        return back()->with('success', "✅ Order #{$order->id} status updated from '{$oldStatus}' → '{$newStatus}'.");
     }
+
 
     /**
      * แสดงรายละเอียดคำสั่งซื้อ (หน้า View Details)
@@ -179,13 +199,15 @@ class OrderController extends Controller
                 foreach ($availableKeys as $key) {
                     $key->update(['is_used' => true]);
                     
-                    OrderItem::create([
+                    $orderItem = OrderItem::create([
                         'order_id' => $order->id,
                         'product_id' => $product->id,
                         'product_key_id' => $key->id,
                         'unit_price' => $itemData['unit_price'],
                         'quantity' => 1, // แต่ละ OrderItem = 1 key
                     ]);
+                    // ผูก ProductKey กับ OrderItem ที่สร้างใหม่
+                    $key->update(['assigned_to_order_item_id' => $orderItem->id]);
                 }
 
                 // ลด stock

@@ -47,7 +47,7 @@
                             {{ optional($order->created_at)->format('Y-m-d') ?? '-' }}
                         </td>
                         <td class="px-5 py-3 text-sm text-gray-800 dark:text-gray-300">
-                            ${{ number_format($order->total ?? 0, 2) }}
+                            ฿{{ number_format($order->total ?? 0, 2) }}
                         </td>
                         <td class="px-5 py-3 text-sm">
                             @switch($order->status)
@@ -89,30 +89,50 @@
                         Date: {{ optional($order->created_at)->format('Y-m-d H:i') ?? '-' }}
                     </p>
 
-                    <table class="min-w-full text-sm text-[#112D4E] dark:text-gray-300 mb-4">
-                        <thead class="border-b border-[#DBE2EF] dark:border-gray-700">
+                    <table class="min-w-full text-sm text-[#112D4E] dark:text-gray-300 mb-6 border border-[#DBE2EF] dark:border-gray-700 rounded-lg overflow-hidden">
+                        <thead class="bg-[#F9F7F7] dark:bg-gray-900 border-b border-[#DBE2EF] dark:border-gray-700">
                             <tr>
-                                <th class="text-left py-1">Product</th>
-                                <th class="text-right py-1">Qty</th>
-                                <th class="text-right py-1">Price</th>
+                                <th class="px-4 py-2 text-left font-semibold uppercase tracking-wide text-xs">Product</th>
+                                <th class="px-4 py-2 text-center font-semibold uppercase tracking-wide text-xs">Qty</th>
+                                <th class="px-4 py-2 text-right font-semibold uppercase tracking-wide text-xs">Price</th>
+                                <th class="px-4 py-2 text-center font-semibold uppercase tracking-wide text-xs">Product Key</th>
                             </tr>
                         </thead>
-                        <tbody>
-                            @foreach ($order->items ?? [] as $item)
-                                <tr class="border-b border-[#DBE2EF] dark:border-gray-700">
-                                    <td class="py-1">{{ $item->product->name ?? 'Unknown Product' }}</td>
-                                    <td class="py-1 text-right">{{ $item->quantity ?? 1 }}</td>
-                                    <td class="py-1 text-right">${{ number_format($item->unit_price ?? 0, 2) }}</td>
+                        <tbody class="divide-y divide-[#DBE2EF] dark:divide-gray-700 bg-white dark:bg-gray-800">
+                            @foreach ($order->orderItems ?? [] as $item)
+                                <tr class="hover:bg-[#F9F7F7] dark:hover:bg-gray-700 transition">
+                                    <td class="px-4 py-2">
+                                        <div class="flex items-center gap-2">
+                                            @if($item->product->image_url ?? false)
+                                                <img src="{{ $item->product->image_url }}"
+                                                    alt="{{ $item->product->name }}"
+                                                    class="w-8 h-8 rounded object-cover border border-[#DBE2EF] dark:border-gray-600">
+                                            @endif
+                                            <span class="font-medium">{{ $item->product->name ?? 'Unknown' }}</span>
+                                        </div>
+                                    </td>
+                                    <td class="px-4 py-2 text-center font-semibold">
+                                        ×{{ $item->quantity ?? 1 }}
+                                    </td>
+                                    <td class="px-4 py-2 text-right text-[#3F72AF] font-semibold">
+                                        ฿{{ number_format($item->unit_price ?? 0, 2) }}
+                                    </td>
+                                    <td class="px-4 py-2 text-center">
+                                        @if($item->productKey)
+                                            <code class="text-xs bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded font-mono text-[#112D4E] dark:text-[#DBE2EF]">
+                                                {{ $item->productKey->key_code ?? 'N/A' }}
+                                            </code>
+                                        @else
+                                            <span class="text-gray-400">–</span>
+                                        @endif
+                                    </td>
                                 </tr>
                             @endforeach
                         </tbody>
                     </table>
-
-                    <div class="text-right font-semibold text-[#3F72AF] dark:text-[#DBE2EF]">
-                        Total: ${{ number_format($order->total ?? 0, 2) }}
+                    <div class="text-right text-lg font-bold text-[#3F72AF] dark:text-[#DBE2EF] mt-2">
+                        Total : ฿{{ number_format($order->total ?? 0, 2) }}
                     </div>
-
-                    <div class="mt-6 flex justify-end">
                         <div class="mt-6 flex justify-end">
                             <button 
                                 type="button"
@@ -121,8 +141,6 @@
                                 Close
                             </button>
                         </div>
-
-                    </div>
                 </div>
             </x-modal>
         @endforeach

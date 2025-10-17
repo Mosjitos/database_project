@@ -26,7 +26,7 @@ class ProfileController extends Controller
         $paymentMethods = collect();
 
         if ($tab === 'orders') {
-             $orders = Order::with(['items.product'])
+             $orders = Order::with(['orderItems.product', 'orderItems.productKey'])
                 ->where('user_id', $user->id)
                 ->when($status !== 'all', function ($query) use ($status) {
                     $query->where('status', $status);
