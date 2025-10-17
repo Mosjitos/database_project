@@ -6,6 +6,7 @@ use App\Http\Controllers\ProductController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\PaymentMethodController;
+use App\Http\Controllers\OrderController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
@@ -83,6 +84,9 @@ Route::middleware('auth')->group(function () {
     // 🛍️ Products (Test)
     Route::get('/products', [ProductController::class, 'index'])->name('products.index');
 
+    // Order
+    Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
+   
     // 🛒 Cart
     Route::get('/cart', [CartController::class, 'showCart'])->name('cart.index');
     Route::get('/cart/add/{id}', [CartController::class, 'addToCart'])->name('cart.add');
