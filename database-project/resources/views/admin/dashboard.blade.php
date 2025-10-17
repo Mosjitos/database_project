@@ -18,8 +18,8 @@
 
             <a href="{{ route('admin.orders.index') }}" 
                class="block bg-[#F9F7F7] hover:bg-[#DBE2EF] dark:bg-gray-700/40 dark:hover:bg-gray-700/60 p-6 rounded-lg shadow transition">
-                <h3 class="text-lg font-semibold text-[#112D4E] dark:text-[#DBE2EF]">🛒 Orders Completed</h3>
-                <p class="mt-2 text-4xl font-bold text-green-600">{{ $completedOrdersCount }}</p>
+                <h3 class="text-lg font-semibold text-[#112D4E] dark:text-[#DBE2EF]">🛒 Total Orders</h3>
+                <p class="mt-2 text-4xl font-bold text-green-600">{{ \App\Models\Order::count() }}</p>
             </a>
 
             <a href="{{ route('admin.users.index') }}" 
@@ -32,8 +32,8 @@
         {{-- ---------- Quick Stats Grid ---------- --}}
         <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div class="bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-900/20 dark:to-blue-800/20 p-4 rounded-lg border border-blue-200 dark:border-blue-800">
-                <p class="text-xs text-blue-600 dark:text-blue-400 font-semibold uppercase">Total Orders</p>
-                <p class="text-3xl font-bold text-blue-800 dark:text-blue-300 mt-1">{{ \App\Models\Order::count() }}</p>
+                <p class="text-xs text-blue-600 dark:text-blue-400 font-semibold uppercase">Orders Completed</p>
+                <p class="text-3xl font-bold text-blue-800 dark:text-blue-300 mt-1">{{ $completedOrdersCount }}</p>
             </div>
             <div class="bg-gradient-to-br from-green-50 to-green-100 dark:from-green-900/20 dark:to-green-800/20 p-4 rounded-lg border border-green-200 dark:border-green-800">
                 <p class="text-xs text-green-600 dark:text-green-400 font-semibold uppercase">Pending Orders</p>
