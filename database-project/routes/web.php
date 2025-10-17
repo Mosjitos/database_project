@@ -5,6 +5,8 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\PaymentMethodController;
+use App\Http\Controllers\OrderController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
@@ -82,12 +84,19 @@ Route::middleware('auth')->group(function () {
     // 🛍️ Products (Test)
     Route::get('/products', [ProductController::class, 'index'])->name('products.index');
 
+    // Order
+    Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
+   
     // 🛒 Cart
     Route::get('/cart', [CartController::class, 'showCart'])->name('cart.index');
     Route::get('/cart/add/{id}', [CartController::class, 'addToCart'])->name('cart.add');
     Route::get('/cart/remove/{id}', [CartController::class, 'removeFromCart'])->name('cart.remove');
     Route::get('/cart/increase/{id}', [CartController::class, 'increaseQuantity'])->name('cart.increase');
     Route::get('/cart/decrease/{id}', [CartController::class, 'decreaseQuantity'])->name('cart.decrease');
+
+    // Payment Method Routes
+    Route::post('/payment-methods', [PaymentMethodController::class, 'store'])->name('payment-method.store');
+    Route::delete('/payment-methods/{paymentMethod}', [PaymentMethodController::class, 'destroy'])->name('payment-method.delete');
 });
 
 // Auth routes (register, login, etc.)
