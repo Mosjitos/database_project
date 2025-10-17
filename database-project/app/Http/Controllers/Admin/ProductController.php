@@ -3,9 +3,12 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\ProductKey;
 use App\Models\Discount;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -45,6 +48,7 @@ class ProductController extends Controller
         $products = $query->paginate(20);
         $platforms = Product::distinct()->pluck('platform')->filter();
         $discounts = Discount::all();
+        
 
         return view('admin.products.index', compact('products', 'platforms', 'discounts'));
     }
