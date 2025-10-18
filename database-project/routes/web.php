@@ -98,6 +98,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/cart/remove/{id}', [CartController::class, 'removeFromCart'])->name('cart.remove');
     Route::get('/cart/increase/{id}', [CartController::class, 'increaseQuantity'])->name('cart.increase');
     Route::get('/cart/decrease/{id}', [CartController::class, 'decreaseQuantity'])->name('cart.decrease');
+    Route::get('/checkout', [CartController::class, 'checkout'])->name('checkout');
+    
+    // checkout
+    Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
 
     // Payment Method Routes
     Route::post('/payment-methods', [PaymentMethodController::class, 'store'])->name('payment-method.store');

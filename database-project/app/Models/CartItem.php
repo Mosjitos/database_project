@@ -20,4 +20,14 @@ class CartItem extends Model
     {
         return $this->belongsTo(Product::class);
     }
+
+    public function checkStock()
+{
+    $product = $this->product;
+    $stock = $product->stock;
+    
+    // ตรวจสอบว่า quantity ที่เพิ่มเข้าไปไม่เกิน stock ที่มี
+    return $this->quantity <= $stock;
+}
+
 }

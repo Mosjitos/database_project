@@ -83,22 +83,27 @@
                     </div>
                 @endif
 
-                {{-- 🛒 Cart --}}
-                <a href="{{ Auth::check() ? route('cart.index') : route('login') }}"
+                {{-- 🛒 Cart Button --}}
+                <button onclick="toggleCart()" 
                     class="relative text-white hover:text-[#DBE2EF] transition">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" fill="none"
                         viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round"
                             d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2 9h12l-2-9M9 21a2 2 0 11-4 0 2 2 0 014 0zm10 0a2 2 0 11-4 0 2 2 0 014 0z" />
                     </svg>
-                    @if(session('cart_count', 0) > 0)
-                        <span
-                            class="absolute -top-1.5 -right-1.5 bg-[#DBE2EF] text-[#112D4E] text-xs font-bold rounded-full px-1.5 py-0.5">
-                            {{ session('cart_count') }}
+                    @php
+                        $cartCount = collect(session('cart', []))->sum('quantity');
+                    @endphp
+                    @if($cartCount > 0)
+                        <span id="cart-count" 
+                            class="absolute -top-1.5 -right-1.5 bg-red-600 text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center">
+                            {{ $cartCount }}
                         </span>
                     @endif
-                </a>
+                </button>
             </div>
         </div>
     </div>
 </nav>
+
+@include('components.cart-sidebar')

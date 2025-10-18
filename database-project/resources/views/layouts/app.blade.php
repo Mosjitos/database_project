@@ -20,7 +20,7 @@
 
     {{-- Navbar --}}
     <div class="bg-[#3F72AF] shadow-md">
-        @include('layouts.navigation')
+        @include('layouts.navigation', ['products' => $products ?? []])
     </div>
 
     {{-- Header --}}

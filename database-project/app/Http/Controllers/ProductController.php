@@ -4,19 +4,26 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Product;
+use Illuminate\View\View;
 
 class ProductController extends Controller
 {
-    public function search(Request $request)
+    // แสดงสินค้าทั้งหมด
+    public function index(): View
+    {
+        $products = Product::all();
+        return view('home', compact('products'));
+    }
+
+    // ค้นหาสินค้า
+    public function search(Request $request): View
     {
         $query = $request->input('q');
 
-        // ถ้าไม่ได้พิมพ์อะไรเลย → redirect กลับ
         if (!$query) {
             return redirect()->back();
         }
 
-        // ค้นหาชื่อเกม (products.name)
         $products = Product::where('name', 'LIKE', '%' . $query . '%')
             ->orWhere('description', 'LIKE', '%' . $query . '%')
             ->get();
