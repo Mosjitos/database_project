@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\View\View;
+use App\Models\Order;
 
 class ProfileController extends Controller
 {
@@ -25,42 +26,14 @@ class ProfileController extends Controller
         $paymentMethods = collect();
 
         if ($tab === 'orders') {
-            // Mock orders 
-            $orders = collect([
-                [
-                    'id' => 1001,
-                    'date' => '2025-10-05',
-                    'total' => 49.99,
-                    'status' => 'completed',
-                    'items' => [
-                        [
-                            'game' => 'Elden Ring',
-                            'key' => 'ABCD-EFGH-IJKL-MNOP',
-                            'price' => 49.99,
-                        ],
-                    ],
-                ],
-                [
-                    'id' => 1002,
-                    'date' => '2025-09-28',
-                    'total' => 19.99,
-                    'status' => 'pending',
-                    'items' => [
-                        [
-                            'game' => 'Hades II',
-                            'key' => 'WXYZ-1234-ABCD-5678',
-                            'price' => 19.99,
-                        ],
-                    ],
-                ],
-            ]);
-
-            // รองรับ filter ด้วย
-            if ($status !== 'all') {
-                $orders = $orders->where('status', $status);
-            }
+             $orders = Order::with(['orderItems.product', 'orderItems.productKey'])
+                ->where('user_id', $user->id)
+                ->when($status !== 'all', function ($query) use ($status) {
+                    $query->where('status', $status);
+                })
+                ->orderBy('created_at', 'desc')
+                ->get();
         }
-
 
         if ($tab === 'payments') {
             $paymentMethods = $user->paymentMethods ?? collect();

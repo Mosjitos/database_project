@@ -92,7 +92,7 @@ Route::middleware('auth')->group(function () {
     // Order
     Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
    
-     // 🛒 Cart
+    // 🛒 Cart
     Route::get('/cart', [CartController::class, 'showCart'])->name('cart.index');
     Route::get('/cart/add/{id}', [CartController::class, 'addToCart'])->name('cart.add');
     Route::get('/cart/remove/{id}', [CartController::class, 'removeFromCart'])->name('cart.remove');
@@ -102,6 +102,7 @@ Route::middleware('auth')->group(function () {
     
     // checkout
     Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
+
     // Payment Method Routes
     Route::post('/payment-methods', [PaymentMethodController::class, 'store'])->name('payment-method.store');
     Route::delete('/payment-methods/{paymentMethod}', [PaymentMethodController::class, 'destroy'])->name('payment-method.delete');

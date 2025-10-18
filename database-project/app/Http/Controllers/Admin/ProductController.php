@@ -3,9 +3,12 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\ProductKey;
 use App\Models\Discount;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -45,6 +48,7 @@ class ProductController extends Controller
         $products = $query->paginate(20);
         $platforms = Product::distinct()->pluck('platform')->filter();
         $discounts = Discount::all();
+        
 
         return view('admin.products.index', compact('products', 'platforms', 'discounts'));
     }
@@ -178,15 +182,30 @@ class ProductController extends Controller
             $product = Product::findOrFail($id);
             $productName = $product->name;
 
+            // ถ้ามีลูกค้าใช้ key แล้ว ห้ามลบ
             if ($product->orderItems()->count() > 0) {
                 return back()->with('error', "Cannot delete '{$productName}' because it has existing orders!");
             }
 
-            $product->productKeys()->delete();
+            // ลบเฉพาะ key ที่ยังไม่ถูกใช้
+            $usedKeysCount = $product->productKeys()->where('is_used', true)->count();
+            $unusedKeysCount = $product->productKeys()->where('is_used', false)->count();
+            
+            // ลบ key ที่ยังไม่ใช้
+            $product->productKeys()->where('is_used', false)->delete();
+            
+            // ลบ cart items
             $product->cartItems()->delete();
+            
+            // ลบ product
             $product->delete();
 
-            return back()->with('success', "Product '{$productName}' deleted successfully!");
+            $message = "Product '{$productName}' deleted successfully!";
+            if ($usedKeysCount > 0) {
+                $message .= " ($usedKeysCount used keys kept for records)";
+            }
+
+            return back()->with('success', $message);
         } catch (\Exception $e) {
             return back()->with('error', 'Failed to delete product: ' . $e->getMessage());
         }
@@ -204,12 +223,18 @@ class ProductController extends Controller
 
             $deletedCount = 0;
             $skippedCount = 0;
+            $totalUsedKeys = 0;
 
             foreach ($request->product_ids as $productId) {
                 $product = Product::find($productId);
                 
                 if ($product && $product->orderItems()->count() === 0) {
-                    $product->productKeys()->delete();
+                    // นับ used keys ก่อนลบ
+                    $usedKeysCount = $product->productKeys()->where('is_used', true)->count();
+                    $totalUsedKeys += $usedKeysCount;
+                    
+                    // ลบเฉพาะ key ที่ยังไม่ใช้
+                    $product->productKeys()->where('is_used', false)->delete();
                     $product->cartItems()->delete();
                     $product->delete();
                     $deletedCount++;
@@ -223,6 +248,9 @@ class ProductController extends Controller
             $message = "{$deletedCount} products deleted successfully!";
             if ($skippedCount > 0) {
                 $message .= " {$skippedCount} products skipped (have existing orders).";
+            }
+            if ($totalUsedKeys > 0) {
+                $message .= " {$totalUsedKeys} used keys kept for records.";
             }
 
             return back()->with('success', $message);
