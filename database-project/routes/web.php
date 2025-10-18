@@ -106,6 +106,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('/payment-methods/{paymentMethod}', [PaymentMethodController::class, 'destroy'])->name('payment-method.delete');
 });
 
+
 // Auth routes (register, login, etc.)
 require __DIR__.'/auth.php';
 
