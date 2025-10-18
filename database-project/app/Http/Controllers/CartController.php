@@ -3,76 +3,191 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Models\Product;
+use App\Models\Cart;
+use App\Models\CartItem;
+use Illuminate\Support\Facades\Auth;
 
 class CartController extends Controller
 {
     public function addToCart(Request $request, $id)
     {
-        $games = [
-            1 => ['title' => 'Elden Ring', 'price' => 1599],
-            2 => ['title' => 'Cyberpunk 2077', 'price' => 1399],
-            3 => ['title' => 'Baldur’s Gate 3', 'price' => 1799],
-            4 => ['title' => 'God of War Ragnarök', 'price' => 1690],
-            5 => ['title' => 'Red Dead Redemption 2', 'price' => 1590],
-            6 => ['title' => 'Hogwarts Legacy', 'price' => 1890],
-        ];
+        $product = Product::find($id);
 
-        $cart = session()->get('cart', []);
+        if (!$product) {
+            return redirect()->back()->with('error', 'Product not found.');
+        }
 
-        if (isset($games[$id])) {
-            $item = $games[$id];
-            if (isset($cart[$id])) {
-                $cart[$id]['quantity']++;
+        if ($product->stock < 1) {
+            return redirect()->back()->with('error', 'Product is out of stock.');
+        }
+
+        $user = Auth::user();
+        
+        // ดึง Cart ของ user
+        $cart = Cart::firstOrCreate(['user_id' => $user->id]);
+
+        // ตรวจสอบว่าสินค้านี้มีใน cart แล้วหรือไม่
+        $cartItem = CartItem::where('cart_id', $cart->id)
+            ->where('product_id', $id)
+            ->first();
+
+        if ($cartItem) {
+            // ถ้ามีแล้ว เพิ่มจำนวน
+            if ($cartItem->quantity < $product->stock) {
+                $cartItem->increment('quantity');
             } else {
-                $cart[$id] = [
-                    'id' => $id,
-                    'title' => $item['title'],
-                    'price' => $item['price'],
-                    'quantity' => 1
-                ];
+                return redirect()->back()->with('error', 'Not enough stock for this product.');
+            }
+        } else {
+            // ถ้าไม่มี สร้างใหม่
+            CartItem::create([
+                'cart_id' => $cart->id,
+                'product_id' => $product->id,
+                'quantity' => 1,
+            ]);
+        }
+
+        // เก็บใน session ด้วย (สำหรับแสดง sidebar)
+        $sessionCart = session()->get('cart', []);
+        
+        $exists = false;
+        foreach ($sessionCart as &$item) {
+            if ($item['id'] == $product->id) {
+                $item['quantity']++;
+                $exists = true;
+                break;
             }
         }
 
-        session()->put('cart', $cart);
-        return redirect()->back();
+        if (!$exists) {
+            $sessionCart[] = [
+                'id' => $product->id,
+                'title' => $product->name,
+                'price' => $product->price,
+                'image_url' => $product->image_url,
+                'original_price' => $product->original_price ?? null,
+                'discount' => $product->discount ?? null,
+                'quantity' => 1,
+            ];
+        }
+
+        session()->put('cart', $sessionCart);
+        return redirect()->back()->with('success', 'Added to cart!');
     }
 
     public function increaseQuantity($id)
     {
-        $cart = session()->get('cart', []);
-        if (isset($cart[$id])) {
-            $cart[$id]['quantity']++;
-            session()->put('cart', $cart);
+        $user = Auth::user();
+        $product = Product::find($id);
+
+        if (!$product) {
+            return response()->json(['success' => false], 404);
         }
-        return redirect()->back();
+
+        $cart = Cart::where('user_id', $user->id)->first();
+        
+        if ($cart) {
+            $cartItem = CartItem::where('cart_id', $cart->id)
+                ->where('product_id', $id)
+                ->first();
+
+            if ($cartItem && $cartItem->quantity < $product->stock) {
+                $cartItem->increment('quantity');
+            }
+        }
+
+        // เพิ่มใน session ด้วย
+        $sessionCart = session()->get('cart', []);
+        foreach ($sessionCart as &$item) {
+            if ($item['id'] == $id && $item['quantity'] < $product->stock) {
+                $item['quantity']++;
+                break;
+            }
+        }
+        session()->put('cart', $sessionCart);
+
+        return response()->json(['success' => true, 'cart' => $sessionCart]);
     }
 
     public function decreaseQuantity($id)
     {
-        $cart = session()->get('cart', []);
-        if (isset($cart[$id])) {
-            $cart[$id]['quantity']--;
-            if ($cart[$id]['quantity'] <= 0) {
-                unset($cart[$id]);
+        $user = Auth::user();
+        $cart = Cart::where('user_id', $user->id)->first();
+
+        if ($cart) {
+            $cartItem = CartItem::where('cart_id', $cart->id)
+                ->where('product_id', $id)
+                ->first();
+
+            if ($cartItem) {
+                if ($cartItem->quantity > 1) {
+                    $cartItem->decrement('quantity');
+                } else {
+                    $cartItem->delete();
+                }
             }
-            session()->put('cart', $cart);
         }
-        return redirect()->back();
+
+        // ลดใน session ด้วย
+        $sessionCart = session()->get('cart', []);
+        foreach ($sessionCart as $key => &$item) {
+            if ($item['id'] == $id) {
+                if ($item['quantity'] > 1) {
+                    $item['quantity']--;
+                } else {
+                    unset($sessionCart[$key]);
+                }
+                break;
+            }
+        }
+        session()->put('cart', $sessionCart);
+
+        return response()->json(['success' => true, 'cart' => $sessionCart]);
     }
 
     public function removeFromCart($id)
     {
-        $cart = session()->get('cart', []);
-        if (isset($cart[$id])) {
-            unset($cart[$id]);
-            session()->put('cart', $cart);
+        $user = Auth::user();
+        $cart = Cart::where('user_id', $user->id)->first();
+
+        if ($cart) {
+            CartItem::where('cart_id', $cart->id)
+                ->where('product_id', $id)
+                ->delete();
         }
-        return redirect()->back();
+
+        // ลบจาก session ด้วย
+        $sessionCart = session()->get('cart', []);
+        $sessionCart = array_filter($sessionCart, function ($item) use ($id) {
+            return $item['id'] != $id;
+        });
+        session()->put('cart', $sessionCart);
+
+        return response()->json(['success' => true, 'cart' => $sessionCart]);
     }
 
     public function showCart()
     {
         $cart = session()->get('cart', []);
         return view('cart.index', compact('cart'));
+    }
+
+    public function checkCartStock()
+    {
+        $sessionCart = session()->get('cart', []);
+        foreach ($sessionCart as $item) {
+            $product = Product::find($item['id']);
+            if ($product && $product->stock < $item['quantity']) {
+                return redirect()->back()->with('error', 'One or more products in your cart are out of stock.');
+            }
+        }
+
+        return true;
+    }
+
+    public function checkout()
+    {
+        return view('checkout.index');
     }
 }

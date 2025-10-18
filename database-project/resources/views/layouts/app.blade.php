@@ -13,12 +13,14 @@
 
     <!-- Scripts -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
 </head>
 <body class="font-sans antialiased bg-[#112D4E] text-[#F9F7F7] min-h-screen">
 
     {{-- Navbar --}}
     <div class="bg-[#3F72AF] shadow-md">
-        @include('layouts.navigation')
+        @include('layouts.navigation', ['products' => $products ?? []])
     </div>
 
     {{-- Header --}}
@@ -38,6 +40,7 @@
             {{ $slot }}
         </div>
     </main>
+@stack('scripts')
 
 </body>
 </html>

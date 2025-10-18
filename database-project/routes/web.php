@@ -11,10 +11,8 @@ use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\ProductKeyController as AdminProductKeyController;
 use Illuminate\Support\Facades\Route;
 
-// 🏠 Home page (public)
-Route::get('/', function () {
-    return view('home');
-})->name('home');
+// 🏠 Home page (public) - แสดงสินค้าทั้งหมด
+Route::get('/', [ProductController::class, 'index'])->name('home');
 
 // 🔍 Search page (public)
 Route::get('/search', [ProductController::class, 'search'])->name('search');
@@ -79,7 +77,7 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile/photo/update', [UserController::class, 'updateProfilePhoto'])->name('profile.photo.update');
     Route::get('/profile/photo/{filename}', [UserController::class, 'showProfilePhoto'])->where('filename', '.*')->name('user.photo');
 
-    // 🛍️ Products (Test)
+    // 🛍️ Products
     Route::get('/products', [ProductController::class, 'index'])->name('products.index');
 
     // 🛒 Cart
@@ -88,6 +86,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/cart/remove/{id}', [CartController::class, 'removeFromCart'])->name('cart.remove');
     Route::get('/cart/increase/{id}', [CartController::class, 'increaseQuantity'])->name('cart.increase');
     Route::get('/cart/decrease/{id}', [CartController::class, 'decreaseQuantity'])->name('cart.decrease');
+    Route::get('/checkout', [CartController::class, 'checkout'])->name('checkout');
+    
+    // checkout
+    Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
 });
 
 // Auth routes (register, login, etc.)
