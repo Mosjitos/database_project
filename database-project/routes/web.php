@@ -14,9 +14,7 @@ use App\Http\Controllers\Admin\ProductKeyController as AdminProductKeyController
 use Illuminate\Support\Facades\Route;
 
 // 🏠 Home page (public)
-Route::get('/', function () {
-    return view('home');
-})->name('home');
+Route::get('/', [ProductController::class, 'index'])->name('home');
 
 // 🔍 Search page (public)
 Route::get('/search', [ProductController::class, 'search'])->name('search');
@@ -110,3 +108,4 @@ Route::middleware('auth')->group(function () {
 
 // Auth routes (register, login, etc.)
 require __DIR__.'/auth.php';
+
