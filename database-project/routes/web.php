@@ -5,14 +5,18 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\PaymentMethodController;
+use App\Http\Controllers\OrderController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\ProductKeyController as AdminProductKeyController;
 use Illuminate\Support\Facades\Route;
 
-// 🏠 Home page (public) - แสดงสินค้าทั้งหมด
-Route::get('/', [ProductController::class, 'index'])->name('home');
+// 🏠 Home page (public)
+Route::get('/', function () {
+    return view('home');
+})->name('home');
 
 // 🔍 Search page (public)
 Route::get('/search', [ProductController::class, 'search'])->name('search');
@@ -58,11 +62,16 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
         Route::delete('/{id}', [AdminUserController::class, 'destroy'])->name('destroy');
     });
     
-    // ==================== ORDERS MANAGEMENT ====================
+   // ==================== ORDERS MANAGEMENT ====================
     Route::prefix('orders')->name('orders.')->group(function () {
         Route::get('/', [AdminOrderController::class, 'index'])->name('index');
+        Route::get('/create', [AdminOrderController::class, 'create'])->name('create');  // <- เพิ่มบรรทัดนี้
+        Route::post('/', [AdminOrderController::class, 'store'])->name('store');          // <- เพิ่มบรรทัดนี้
         Route::get('/{id}', [AdminOrderController::class, 'show'])->name('show');
+        Route::get('/{id}/edit', [AdminOrderController::class, 'edit'])->name('edit');
+        Route::patch('/{id}', [AdminOrderController::class, 'update'])->name('update');
         Route::patch('/{id}/status', [AdminOrderController::class, 'updateStatus'])->name('updateStatus');
+        Route::delete('/{id}', [AdminOrderController::class, 'destroy'])->name('destroy');
     });
 });
 
@@ -77,10 +86,13 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile/photo/update', [UserController::class, 'updateProfilePhoto'])->name('profile.photo.update');
     Route::get('/profile/photo/{filename}', [UserController::class, 'showProfilePhoto'])->where('filename', '.*')->name('user.photo');
 
-    // 🛍️ Products
+    // 🛍️ Products (Test)
     Route::get('/products', [ProductController::class, 'index'])->name('products.index');
 
-    // 🛒 Cart
+    // Order
+    Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
+   
+     // 🛒 Cart
     Route::get('/cart', [CartController::class, 'showCart'])->name('cart.index');
     Route::get('/cart/add/{id}', [CartController::class, 'addToCart'])->name('cart.add');
     Route::get('/cart/remove/{id}', [CartController::class, 'removeFromCart'])->name('cart.remove');
@@ -90,6 +102,9 @@ Route::middleware('auth')->group(function () {
     
     // checkout
     Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
+    // Payment Method Routes
+    Route::post('/payment-methods', [PaymentMethodController::class, 'store'])->name('payment-method.store');
+    Route::delete('/payment-methods/{paymentMethod}', [PaymentMethodController::class, 'destroy'])->name('payment-method.delete');
 });
 
 // Auth routes (register, login, etc.)
