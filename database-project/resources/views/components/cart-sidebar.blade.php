@@ -82,7 +82,7 @@
                 Total : <span id="totalPrice">฿{{ number_format($subtotal) }}</span>
             </p>
         </div>
-        <a href="{{ route('checkout') }}" 
+        <a href="{{ route('checkout.create') }}" 
            class="block w-full bg-[#3F72AF] hover:bg-[#2d5a8a] text-white font-bold py-3 rounded-lg text-center transition text-base">
             CheckOut
         </a>

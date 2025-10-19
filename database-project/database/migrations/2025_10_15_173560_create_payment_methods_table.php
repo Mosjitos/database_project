@@ -8,11 +8,13 @@ return new class extends Migration {
     public function up(): void {
         Schema::create('payment_methods', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('user_id')->constrained('users')->onDelete('cascade');
-            $table->string('card_number')->nullable();
-            $table->string('cardholder_name')->nullable();
-            $table->string('expiry_date')->nullable();
+            $table->foreignId('user_id')->constrained()->onDelete('cascade');
+            $table->string('cardholder_name');
+            $table->longText('card_number'); // encrypted
+            $table->string('expiry_date'); // เปลี่ยนจาก expiry เป็น expiry_date
+            $table->longText('cvv'); // encrypted
             $table->timestamps();
+            
         });
     }
 
