@@ -274,6 +274,7 @@
             `;
 
             document.body.appendChild(modal);
+            document.body.style.overflow = 'hidden';
         }
 
         function closeOrderModal() {
@@ -281,6 +282,9 @@
             if (modal) {
                 modal.remove();
             }
+            document.body.style.overflow = 'auto';
+            // Redirect ไปหน้า Home
+            window.location.href = '{{ route("home") }}';
         }
     </script>
 </x-app-layout>
