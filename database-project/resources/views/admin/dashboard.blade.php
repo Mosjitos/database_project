@@ -14,18 +14,27 @@
                class="block bg-[#F9F7F7] hover:bg-[#DBE2EF] dark:bg-gray-700/40 dark:hover:bg-gray-700/60 p-6 rounded-lg shadow transition">
                 <h3 class="text-lg font-semibold text-[#112D4E] dark:text-[#DBE2EF]">📦 Total Products</h3>
                 <p class="mt-2 text-4xl font-bold text-[#3F72AF]">{{ $productsCount }}</p>
+                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                    Go to product management
+                </p>
             </a>
 
             <a href="{{ route('admin.orders.index') }}" 
                class="block bg-[#F9F7F7] hover:bg-[#DBE2EF] dark:bg-gray-700/40 dark:hover:bg-gray-700/60 p-6 rounded-lg shadow transition">
                 <h3 class="text-lg font-semibold text-[#112D4E] dark:text-[#DBE2EF]">🛒 Total Orders</h3>
                 <p class="mt-2 text-4xl font-bold text-green-600">{{ \App\Models\Order::count() }}</p>
+                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                    Go to order management
+                </p>
             </a>
 
             <a href="{{ route('admin.users.index') }}" 
                class="block bg-[#F9F7F7] hover:bg-[#DBE2EF] dark:bg-gray-700/40 dark:hover:bg-gray-700/60 p-6 rounded-lg shadow transition">
                 <h3 class="text-lg font-semibold text-[#112D4E] dark:text-[#DBE2EF]">👥 Total Users</h3>
                 <p class="mt-2 text-4xl font-bold text-yellow-600">{{ \App\Models\User::count() }}</p>
+                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                    Go to user management
+                </p>
             </a>
         </div>
 
