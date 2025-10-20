@@ -4,6 +4,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\CartController;
+use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\PaymentMethodController;
 use App\Http\Controllers\OrderController;
@@ -64,8 +65,8 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
    // ==================== ORDERS MANAGEMENT ====================
     Route::prefix('orders')->name('orders.')->group(function () {
         Route::get('/', [AdminOrderController::class, 'index'])->name('index');
-        Route::get('/create', [AdminOrderController::class, 'create'])->name('create');  // <- เพิ่มบรรทัดนี้
-        Route::post('/', [AdminOrderController::class, 'store'])->name('store');          // <- เพิ่มบรรทัดนี้
+        Route::get('/create', [AdminOrderController::class, 'create'])->name('create');
+        Route::post('/', [AdminOrderController::class, 'store'])->name('store');        
         Route::get('/{id}', [AdminOrderController::class, 'show'])->name('show');
         Route::get('/{id}/edit', [AdminOrderController::class, 'edit'])->name('edit');
         Route::patch('/{id}', [AdminOrderController::class, 'update'])->name('update');

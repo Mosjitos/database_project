@@ -8,9 +8,14 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
                 @forelse ($products as $game)
                     <div class="bg-white rounded-xl shadow hover:shadow-lg transition-all duration-300 p-5">
-                        <img src="{{ asset('storage/' . $game->image_url) }}" 
-                             alt="{{ $game->name }}" 
-                             class="rounded-md mb-4 w-full h-48 object-cover">
+                             @if($game->image_url)
+                                        <img src="{{ $game->image_url }}" alt="{{ $game->name }}" 
+                                            class="rounded-md mb-4 w-full h-48 object-cover">
+                                    @else
+                                        <div class="w-10 h-10 bg-gray-200 dark:bg-gray-700 rounded flex items-center justify-center">
+                                            <span class="text-xs text-gray-500">🎮</span>
+                                        </div>
+                                    @endif
                         <h2 class="text-lg font-semibold text-[#112D4E]">{{ $game->name }}</h2>
                         <p class="text-gray-600 mb-4">฿{{ number_format($game->price) }}</p>
 
