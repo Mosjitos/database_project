@@ -11,9 +11,19 @@ class Order extends Model
 
     protected $fillable = [
         'user_id',
-        'status',
+        'payment_method_id',
+        'name',
+        'email',
+        'subtotal',
         'tax',
         'total',
+        'status',
+    ];
+
+     protected $casts = [
+        'subtotal' => 'decimal:2',
+        'tax' => 'decimal:2',
+        'total' => 'decimal:2',
     ];
 
     public function user()
@@ -25,4 +35,9 @@ class Order extends Model
     {
         return $this->hasMany(OrderItem::class);
     }
+
+    public function paymentMethod()
+{
+    return $this->belongsTo(PaymentMethod::class);
+}
 }

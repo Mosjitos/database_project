@@ -24,23 +24,19 @@ class CartController extends Controller
 
         $user = Auth::user();
         
-        // ดึง Cart ของ user
         $cart = Cart::firstOrCreate(['user_id' => $user->id]);
 
-        // ตรวจสอบว่าสินค้านี้มีใน cart แล้วหรือไม่
         $cartItem = CartItem::where('cart_id', $cart->id)
             ->where('product_id', $id)
             ->first();
 
         if ($cartItem) {
-            // ถ้ามีแล้ว เพิ่มจำนวน
             if ($cartItem->quantity < $product->stock) {
                 $cartItem->increment('quantity');
             } else {
                 return redirect()->back()->with('error', 'Not enough stock for this product.');
             }
         } else {
-            // ถ้าไม่มี สร้างใหม่
             CartItem::create([
                 'cart_id' => $cart->id,
                 'product_id' => $product->id,
@@ -48,7 +44,6 @@ class CartController extends Controller
             ]);
         }
 
-        // เก็บใน session ด้วย (สำหรับแสดง sidebar)
         $sessionCart = session()->get('cart', []);
         
         $exists = false;
@@ -82,7 +77,7 @@ class CartController extends Controller
         $product = Product::find($id);
 
         if (!$product) {
-            return response()->json(['success' => false], 404);
+            return response()->json(['success' => false, 'message' => 'Product not found'], 404);
         }
 
         $cart = Cart::where('user_id', $user->id)->first();
@@ -97,7 +92,6 @@ class CartController extends Controller
             }
         }
 
-        // เพิ่มใน session ด้วย
         $sessionCart = session()->get('cart', []);
         foreach ($sessionCart as &$item) {
             if ($item['id'] == $id && $item['quantity'] < $product->stock) {
@@ -107,7 +101,7 @@ class CartController extends Controller
         }
         session()->put('cart', $sessionCart);
 
-        return response()->json(['success' => true, 'cart' => $sessionCart]);
+        return response()->json(['success' => true, 'cart' => array_values($sessionCart)]);
     }
 
     public function decreaseQuantity($id)
@@ -129,7 +123,6 @@ class CartController extends Controller
             }
         }
 
-        // ลดใน session ด้วย
         $sessionCart = session()->get('cart', []);
         foreach ($sessionCart as $key => &$item) {
             if ($item['id'] == $id) {
@@ -141,6 +134,9 @@ class CartController extends Controller
                 break;
             }
         }
+        
+        // ✅ Reindex array หลังลบ
+        $sessionCart = array_values($sessionCart);
         session()->put('cart', $sessionCart);
 
         return response()->json(['success' => true, 'cart' => $sessionCart]);
@@ -157,11 +153,13 @@ class CartController extends Controller
                 ->delete();
         }
 
-        // ลบจาก session ด้วย
         $sessionCart = session()->get('cart', []);
         $sessionCart = array_filter($sessionCart, function ($item) use ($id) {
             return $item['id'] != $id;
         });
+        
+        // ✅ Reindex array หลังลบ
+        $sessionCart = array_values($sessionCart);
         session()->put('cart', $sessionCart);
 
         return response()->json(['success' => true, 'cart' => $sessionCart]);
