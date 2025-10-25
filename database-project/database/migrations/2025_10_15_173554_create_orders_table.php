@@ -10,11 +10,14 @@ return new class extends Migration {
         Schema::create('orders', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained('users')->onDelete('cascade');
-            $table->foreignId('payment_method_id')->constrained('payment_methods')->onDelete('cascade');
+            $table->foreignId('payment_method_id')->nullable()->constrained('payment_methods')->onDelete('set null');
             $table->decimal('tax', 10, 2);
             $table->decimal('total', 10, 2);
-            $table->string('status')->default('pending');
+            $table->enum('status', ['pending', 'paid', 'complete', 'cancel'])->default('pending');
             $table->timestamps();
+
+            $table->index('status');
+            $table->index('created_at');
         });
     }
 

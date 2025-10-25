@@ -13,6 +13,8 @@ return new class extends Migration {
             $table->boolean('is_used')->default(false);
             $table->foreignId('assigned_to_order_item_id')->nullable()->constrained('order_items')->onDelete('set null')->comment('Nullable until assigned');
             $table->timestamps();
+            
+            $table->index(['product_id', 'is_used']);
         });
     }
 
