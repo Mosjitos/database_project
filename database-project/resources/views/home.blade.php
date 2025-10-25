@@ -1,41 +1,130 @@
 <x-app-layout>
-    {{-- ---------- Main Home Content ---------- --}}
-     <main class="bg-[#F9F7F7] min-h-screen py-10">
-        <div class="max-w-7xl mx-auto px-6">
-            <h1 class="text-3xl font-bold text-[#112D4E] mb-6 text-center"> (ตัวอย่าง) Games</h1>
-            
-            {{-- ใช้ $products จากฐานข้อมูล --}}
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-                @forelse ($products as $game)
-                    <div class="bg-white rounded-xl shadow hover:shadow-lg transition-all duration-300 p-5">
-                             @if($game->image_url)
-                                        <img src="{{ $game->image_url }}" alt="{{ $game->name }}" 
-                                            class="rounded-md mb-4 w-full h-48 object-cover">
-                                    @else
-                                        <div class="w-10 h-10 bg-gray-200 dark:bg-gray-700 rounded flex items-center justify-center">
-                                            <span class="text-xs text-gray-500">🎮</span>
-                                        </div>
-                                    @endif
-                        <h2 class="text-lg font-semibold text-[#112D4E]">{{ $game->name }}</h2>
-                        <p class="text-gray-600 mb-4">฿{{ number_format($game->price) }}</p>
 
-                        <div class="flex gap-2">
-                            <a href="{{ Auth::check() ? route('cart.add', ['id' => $game->id]) : route('login') }}"
-                               class="flex-1 text-center bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 rounded-lg transition">
-                                ADD
-                            </a>
-                            <a href="#"
-                               class="flex-1 text-center bg-[#3F72AF] hover:bg-[#112D4E] text-white font-semibold py-2 rounded-lg transition">
-                                Buy Now
-                            </a>
-                        </div>
+    {{-- ---------- Main Home Content ---------- --}}
+
+     <main class=" min-h-screen py-10">
+
+        <div class="px-6 mx-auto">
+
+            <h1 class="text-3xl font-bold text-white mb-6 text-center"> (ตัวอย่าง) Games</h1>
+            {{-- ---------- NEW: Featured Ads Section ---------- --}}
+            {{-- This grid matches the layout from your screenshot --}}
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-12">
+
+                {{-- Left Banner (Spans 1 column) --}}
+                <a href="#" class="relative rounded-lg overflow-hidden h-96 block group">
+                    {{-- PUT YOUR LEFT IMAGE URL HERE --}}
+                    <img src="https://placehold.co/400x600/3B82F6/white?text=Your+Left+Photo" 
+                         alt="Featured Ad 1" 
+                         class="absolute w-full h-full object-cover transition-transform duration-300 group-hover:scale-105">
+                    {{-- Gradient overlay for text readability --}}
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent"></div>
+                    {{-- Content --}}
+                    <div class="absolute bottom-0 left-0 p-6">
+                        <h3 class="text-2xl font-bold text-white mb-2">PlayStation</h3>
+                        <span class="text-sm text-white bg-blue-600 px-3 py-1 rounded-full font-semibold">SHOP NOW</span>
                     </div>
-                @empty
-                    <div class="col-span-full text-center py-10">
-                        <p class="text-gray-500 text-lg">No games available yet.</p>
+                </a>
+
+                {{-- Middle Banner (Spans 2 columns on large screens) --}}
+                <a href="#" class="relative rounded-lg overflow-hidden h-96 block lg:col-span-2 group">
+                    {{-- PUT YOUR MAIN IMAGE URL HERE --}}
+                    <img src="https://placehold.co/800x600/1F2937/white?text=Your+Main+Photo+(Battlefield)" 
+                         alt="Featured Ad 2" 
+                         class="absolute w-full h-full object-cover transition-transform duration-300 group-hover:scale-105">
+                    {{-- Gradient overlay --}}
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent"></div>
+                    {{-- Content --}}
+                    <div class="absolute bottom-0 left-0 p-6">
+                        <p class="text-gray-200 text-sm">A stunning blend of large-scale warfare.</p>
+                        <h3 class="text-4xl font-bold text-white mb-3">BATTLEFIELD 6</h3>
+                        <span class="text-sm text-white bg-red-600 px-4 py-2 rounded-full font-semibold">SHOP NOW</span>
                     </div>
-                @endforelse
+                </a>
+
+                {{-- Right Banner (Spans 1 column) --}}
+                <a href="#" class="relative rounded-lg overflow-hidden h-96 block group">
+                    {{-- PUT YOUR RIGHT IMAGE URL HERE --}}
+                    <img src="https://placehold.co/400x600/FBBF24/black?text=Your+Right+Photo" 
+                         alt="Featured Ad 3" 
+                         class="absolute w-full h-full object-cover transition-transform duration-300 group-hover:scale-105">
+                    {{-- Gradient overlay --}}
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent"></div>
+                    {{-- Content --}}
+                    <div class="absolute bottom-0 left-0 p-6">
+                        <h3 class="text-2xl font-bold text-white mb-2">Pokémon</h3>
+                        <span class="text-sm text-black bg-yellow-400 px-3 py-1 rounded-full font-semibold">SHOP NOW</span>
+                    </div>
+                </a>
+                
             </div>
+            {{-- ---------- END: Featured Ads Section ---------- --}}
+           
+
+            {{-- ใช้ $products grid จากฐานข้อมูล --}}
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6 ">
+
+                @forelse ($products as $game)
+
+                    <div class="bg-slate-900 rounded-xl shadow hover:shadow-lg transition-all duration-300 p-0 mb-6 group">
+
+                             @if($game->image_url)
+
+                                        <img src="{{ $game->image_url }}" alt="{{ $game->name }}"
+
+                                        class="rounded-tr-md rounded-tl-md w-full h-110 object-cover transition-transform duration-100 group-hover:scale-105">
+
+                                    @else
+
+                                        <div class="w-full bg-gray-200 dark:bg-gray-700 rounded flex items-center justify-center">
+
+                                            <span class="text-8xl text-gray-500">🎮</span>
+
+                                        </div>
+
+                                    @endif
+
+                        <h2 class="text-xl font-semibold text-white p-4 mb-2">{{ $game->name }}</h2>
+
+                        <p class="text-2xl text-white font-bold p-4 ">฿{{ number_format($game->price) }}</p>
+
+                        <div class="flex gap-2 p-2 mb-2">
+
+                            <a href="{{ Auth::check() ? route('cart.add', ['id' => $game->id]) : route('login') }}"
+
+                               class="flex-1 text-center bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 rounded-lg transition">
+
+                                ADD
+
+                            </a>
+
+                            <a href="#"
+
+                               class="flex-1 text-center bg-[#3F72AF] hover:bg-[#112D4E] text-white font-semibold py-2 rounded-lg transition">
+
+                                Buy Now
+
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                @empty
+
+                    <div class="col-span-full text-center py-10">
+
+                        <p class="text-gray-500 text-lg">No games available yet.</p>
+
+                    </div>
+
+                @endforelse
+
+            </div>
+
         </div>
+
     </main>
+
 </x-app-layout>

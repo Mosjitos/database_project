@@ -1,11 +1,15 @@
-<nav x-data="{ open: false }" class="bg-[#3F72AF]">
+<nav x-data="{ open: false }" class="bg-[#3F72AF] ">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex items-center justify-between h-16">
+        <div class="flex items-center justify-between h-20">
             
             {{-- ---------- Left: Logo + Home ---------- --}}
-            <div class="flex items-center space-x-4">
-                <a href="{{ route('home') }}">
-                    <x-application-logo class="block h-9 w-auto fill-current text-[#F9F7F7]" />
+            <div class="flex items-center space-x-4 ">
+                <a href="{{ route('home') }}" class="flex flex-col items-center mb-1">
+                    <span class="text-4xl font-bold text-white leading-tight">KeyGame</span>
+                    <span class="text-lg font-bold text-white-300 leading-tight">SellingIllegalKey</span>
+                </a>
+                <a>
+                    <span class="text-xl font-bold text-white-300 leading-tight px-20">Cheapest Platform Everr.</span>
                 </a>
             </div>
 
