@@ -143,7 +143,9 @@
             </div>
             <div class="bg-green-50 dark:bg-green-900/20 p-4 rounded-lg border border-green-200 dark:border-green-800 text-center">
                 <p class="text-xs text-green-600 dark:text-green-400 font-semibold uppercase">Keys Assigned</p>
-                <p class="text-2xl font-bold text-green-800 dark:text-green-300">{{ $order->orderItems->whereNotNull('product_key_id')->count() }}</p>
+                <p class="text-2xl font-bold text-green-800 dark:text-green-300">
+                    {{ $order->orderItems->sum(fn($item) => $item->productKeys->count()) }}
+                </p>
             </div>
             <div class="bg-yellow-50 dark:bg-yellow-900/20 p-4 rounded-lg border border-yellow-200 dark:border-yellow-800 text-center">
                 <p class="text-xs text-yellow-600 dark:text-yellow-400 font-semibold uppercase">Status</p>
