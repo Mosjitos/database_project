@@ -48,7 +48,6 @@ class OrderController extends Controller
         return view('admin.orders.show', compact('order'));
     }
 
-
     public function edit($id)
     {
         $order = Order::with(['user', 'orderItems.product', 'orderItems.productKeys'])->findOrFail($id);

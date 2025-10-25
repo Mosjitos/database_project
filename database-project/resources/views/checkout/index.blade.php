@@ -332,7 +332,7 @@
                         
                         <div class="bg-gray-100 rounded-lg p-4 mb-6">
                             <p class="text-gray-600 text-sm">Order ID</p>
-                            <p class="text-2xl font-bold text-gray-800">#ORD${orderId}</p>
+                            <p class="text-2xl font-bold text-gray-800">#${orderId}</p>
                         </div>
                         
                         <button onclick="closeOrderModal()" class="w-full bg-[#3F72AF] hover:bg-[#2d5a8a] text-white font-bold py-3 rounded-lg transition">
