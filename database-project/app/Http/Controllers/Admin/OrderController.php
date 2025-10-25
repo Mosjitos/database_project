@@ -42,7 +42,7 @@ class OrderController extends Controller
         $order = Order::with([
             'user:id,name,email',
             'orderItems.product:id,name,price,platform,image_url',
-            'orderItems.productKey:id,key_code'
+            'orderItems.productKeys:id,key_code'
         ])->findOrFail($id);
 
         return view('admin.orders.show', compact('order'));
