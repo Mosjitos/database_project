@@ -6,7 +6,7 @@
 
         <div class="px-6 mx-auto">
 
-            <h1 class="text-3xl font-bold text-white mb-6 text-center"> (ตัวอย่าง) Games</h1>
+            <h1 class="text-3xl font-bold text-white mb-6 text-center"> Coming Soon.</h1>
             {{-- ---------- NEW: Featured Ads Section ---------- --}}
             {{-- This grid matches the layout from your screenshot --}}
             <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-12">
@@ -23,7 +23,7 @@
                     <div class="absolute bottom-0 left-0 p-6">
                         <p class="text-gray-200 text-sm">A stunning blend of gyat-scale warfare.</p>
                         <h3 class="text-2xl font-bold text-white mb-2">GYATTLEFIELD 6</h3>
-                        <span class="text-sm text-white bg-blue-600 px-3 py-1 rounded-full font-semibold">SHOP NOW</span>
+                        <span class="text-sm text-white bg-blue-600 px-3 py-1 rounded-full font-semibold">NOT NOW</span>
                     </div>
                 </a>
 
@@ -55,13 +55,14 @@
                     <div class="absolute bottom-0 left-0 p-6">
                         <p class="text-gray-200 text-sm">A stunning blend of gyat-scale warfare.</p>
                         <h3 class="text-2xl font-bold text-white mb-2">Pokéymon</h3>
-                        <span class="text-sm text-black bg-yellow-400 px-3 py-1 rounded-full font-semibold">SHOP NOW</span>
+                        <span class="text-sm text-black bg-yellow-400 px-3 py-1 rounded-full font-semibold">NOT NOW</span>
                     </div>
                 </a>
                 
             </div>
             {{-- ---------- END: Featured Ads Section ---------- --}}
            
+            <h1 class="text-3xl font-bold text-white mb-6 "> All games</h1>
 
             {{-- ใช้ $products grid จากฐานข้อมูล --}}
 
