@@ -22,9 +22,16 @@
                 <div class="cart-item flex gap-4 p-4 border-b border-gray-100" data-product-id="{{ $item['id'] }}">
                     {{-- Product Image --}}
                     <div class="relative flex-shrink-0">
-                        <img src="{{ asset('storage/' . ($item['image_url'] ?? 'placeholder.jpg')) }}" 
-                             alt="{{ $item['title'] ?? $item['name'] }}" 
-                             class="w-20 h-20 object-cover rounded">
+                        @if(!empty($item['image_url']))
+                            <img src="{{ $item['image_url'] }}" 
+                                alt="{{ $item['name'] ?? $item['title'] ?? 'Product' }}" 
+                                class="w-20 h-20 object-cover rounded">
+                        @else
+                            <div class="w-20 h-20 bg-gray-200 dark:bg-gray-700 rounded flex items-center justify-center">
+                                <span class="text-xs text-gray-500">🎮</span>
+                            </div>
+                        @endif
+
                         @if(!empty($item['discount']))
                             <span class="absolute top-1 right-1 bg-blue-600 text-white text-xs font-bold px-1.5 py-0.5 rounded">
                                 {{ $item['discount'] }}% OFF
