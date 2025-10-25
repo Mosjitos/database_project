@@ -10,6 +10,7 @@ use App\Models\Product;
 use App\Models\ProductKey;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Crypt;
 
 class CheckoutController extends Controller
 {
@@ -52,12 +53,22 @@ class CheckoutController extends Controller
                     'cvv' => 'required|string|regex:/^\d{3,4}$/',
                 ]);
 
+                  // ตรวจประเภทบัตรอัตโนมัติ (Visa, MasterCard)
+                    $cardNumber = $validated['card_number'];
+                    $cardType = match (true) {
+                        str_starts_with($cardNumber, '4') => 'Visa',
+                        str_starts_with($cardNumber, '5') => 'MasterCard',
+                        str_starts_with($cardNumber, '3') => 'American Express',
+                        default => 'Unknown',
+                    };
+
                 $paymentMethod = PaymentMethod::create([
                     'user_id' => $user->id,
                     'cardholder_name' => $validated['cardholder_name'],
-                    'card_number' => encrypt($validated['card_number']),
-                    'expiry_date' => encrypt($validated['expiry']),
-                    'cvv' => encrypt($validated['cvv']),
+                    'card_number' => Crypt::encryptString($validated['card_number']),
+                    'expiry_date' => Crypt::encryptString($validated['expiry']),
+                    'cvv' => Crypt::encryptString($validated['cvv']),
+                    'card_type' => $cardType,
                 ]);
 
                 $paymentMethodId = $paymentMethod->id;
