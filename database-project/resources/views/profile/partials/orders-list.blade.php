@@ -31,7 +31,7 @@
                 <tr>
                     <th class="px-5 py-3 text-left text-sm font-semibold text-[#112D4E] uppercase">Order ID</th>
                     <th class="px-5 py-3 text-left text-sm font-semibold text-[#112D4E] uppercase">Date</th>
-                    <th class="px-5 py-3 text-left text-sm font-semibold text-[#112D4E] uppercase">Total ($)</th>
+                    <th class="px-5 py-3 text-left text-sm font-semibold text-[#112D4E] uppercase">Total</th>
                     <th class="px-5 py-3 text-left text-sm font-semibold text-[#112D4E] uppercase">Status</th>
                     <th class="px-5 py-3 text-center text-sm font-semibold text-[#112D4E] uppercase">Action</th>
                 </tr>
@@ -93,9 +93,9 @@
                         <thead class="bg-[#F9F7F7] dark:bg-gray-900 border-b border-[#DBE2EF] dark:border-gray-700">
                             <tr>
                                 <th class="px-4 py-2 text-left font-semibold uppercase tracking-wide text-xs">Product</th>
-                                <th class="px-4 py-2 text-center font-semibold uppercase tracking-wide text-xs">Qty</th>
-                                <th class="px-4 py-2 text-right font-semibold uppercase tracking-wide text-xs">Price</th>
-                                <th class="px-4 py-2 text-center font-semibold uppercase tracking-wide text-xs">Product Key</th>
+                                <th class="px-4 py-2 text-center font-semibold uppercase tracking-wide text-xs">Quantity</th>
+                                <th class="px-4 py-2 text-right font-semibold uppercase tracking-wide text-xs">Unit Price</th>
+                                <th class="px-4 py-2 text-center font-semibold uppercase tracking-wide text-xs min-w-[220px]">Product Key</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-[#DBE2EF] dark:divide-gray-700 bg-white dark:bg-gray-800">
