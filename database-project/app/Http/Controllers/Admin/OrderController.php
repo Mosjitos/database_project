@@ -42,27 +42,27 @@ class OrderController extends Controller
         $order = Order::with([
             'user:id,name,email',
             'orderItems.product:id,name,price,platform,image_url',
-            'orderItems.productKeys:id,key_code'
+            'orderItems.productKeys:id,key_code,assigned_to_order_item_id', // ✅ เพิ่ม foreign key ด้วย
         ])->findOrFail($id);
 
         return view('admin.orders.show', compact('order'));
     }
 
+
     public function edit($id)
     {
-        $order = Order::with(['user', 'orderItems.product', 'orderItems.productKey'])->findOrFail($id);
+        $order = Order::with(['user', 'orderItems.product', 'orderItems.productKeys'])->findOrFail($id);
         return view('admin.orders.edit', compact('order'));
     }
 
     public function update(Request $request, $id)
     {
-        $order = Order::with('orderItems.product')->findOrFail($id);
+        $order = \App\Models\Order::with('orderItems.product')->findOrFail($id);
 
-        // อัปเดตสถานะออเดอร์ตามที่แอดมินเลือก
         $order->status = $request->input('status');
         $order->save();
 
-        // ถ้าออเดอร์ถูกทำเป็น complete → assign key ให้อัตโนมัติ
+        // Assign product keys อัตโนมัติเมื่อ complete
         if ($order->status === 'complete') {
             foreach ($order->orderItems as $item) {
                 $availableKeys = \App\Models\ProductKey::where('product_id', $item->product_id)
@@ -70,11 +70,6 @@ class OrderController extends Controller
                     ->where('is_used', false)
                     ->limit($item->quantity)
                     ->get();
-
-                if ($availableKeys->count() < $item->quantity) {
-                    \Log::warning("Not enough product keys for product_id: {$item->product_id}");
-                    continue;
-                }
 
                 foreach ($availableKeys as $key) {
                     $key->assigned_to_order_item_id = $item->id;
@@ -84,12 +79,9 @@ class OrderController extends Controller
             }
         }
 
-
-
-        return redirect()->route('admin.orders.index')
-            ->with('success', 'Order updated successfully!');
+        return redirect()->route('admin.orders.show', $order->id)
+            ->with('success', 'Order marked as complete and keys assigned successfully!');
     }
-
 
     public function destroy($id)
     {

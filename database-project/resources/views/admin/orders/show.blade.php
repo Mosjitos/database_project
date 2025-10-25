@@ -87,99 +87,47 @@
             </div>
 
             <div class="overflow-x-auto">
-                <table class="min-w-full">
-                    <thead class="bg-[#F9F7F7] dark:bg-gray-900 border-b border-[#DBE2EF] dark:border-gray-700">
+                <table class="min-w-full text-sm text-gray-700 border border-gray-200 rounded-lg overflow-hidden">
+                    <thead class="bg-gray-100">
                         <tr>
-                            <th class="px-6 py-3 text-left text-xs font-semibold text-[#112D4E] dark:text-[#DBE2EF] uppercase tracking-wider">
-                                Product
-                            </th>
-                            <th class="px-6 py-3 text-center text-xs font-semibold text-[#112D4E] dark:text-[#DBE2EF] uppercase tracking-wider">
-                                Unit Price
-                            </th>
-                            <th class="px-6 py-3 text-center text-xs font-semibold text-[#112D4E] dark:text-[#DBE2EF] uppercase tracking-wider">
-                                Quantity
-                            </th>
-                            <th class="px-6 py-3 text-right text-xs font-semibold text-[#112D4E] dark:text-[#DBE2EF] uppercase tracking-wider">
-                                Subtotal
-                            </th>
-                            <th class="px-6 py-3 text-center text-xs font-semibold text-[#112D4E] dark:text-[#DBE2EF] uppercase tracking-wider">
-                                Product Key
-                            </th>
+                            <th class="px-4 py-2 text-left font-semibold uppercase text-xs">Product</th>
+                            <th class="px-4 py-2 text-center font-semibold uppercase text-xs">Qty</th>
+                            <th class="px-4 py-2 text-right font-semibold uppercase text-xs">Unit Price</th>
+                            <th class="px-4 py-2 text-right font-semibold uppercase text-xs">Subtotal</th>
+                            <th class="px-4 py-2 text-center font-semibold uppercase text-xs">Product Key</th>
                         </tr>
                     </thead>
-                    <tbody class="bg-white dark:bg-gray-800 divide-y divide-[#DBE2EF] dark:divide-gray-700">
-                        @php
-                            // Group order items by product_id to show quantity
-                            $groupedItems = $order->orderItems->groupBy('product_id');
-                        @endphp
-
-                        @foreach ($groupedItems as $productId => $items)
-                            @php
-                                $firstItem = $items->first();
-                                $product = $firstItem->product;
-                                $quantity = $items->count();
-                                $unitPrice = $firstItem->unit_price;
-                                $subtotal = $unitPrice * $quantity;
-                            @endphp
-                            <tr class="hover:bg-[#F9F7F7] dark:hover:bg-gray-700 transition">
-                                <td class="px-6 py-4">
-                                    <div class="flex items-center gap-3">
-                                        @if($product->image_url)
-                                            <img src="{{ $product->image_url }}" alt="{{ $product->name }}"
-                                                class="w-12 h-12 rounded object-cover"
-                                                onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'%23DBE2EF\'%3E%3Cpath d=\'M12 2L2 7v10c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-10-5z\'/%3E%3C/svg%3E'">
-                                        @else
-                                            <div class="w-12 h-12 bg-gray-200 dark:bg-gray-700 rounded flex items-center justify-center">
-                                                <span class="text-xl">🎮</span>
-                                            </div>
-                                        @endif
-                                        <div>
-                                            <p class="font-semibold text-gray-700 dark:text-gray-300">{{ $product->name }}</p>
-                                            @if($product->platform)
-                                                <p class="text-xs text-gray-500 dark:text-gray-400">{{ $product->platform }}</p>
-                                            @endif
-                                        </div>
-                                    </div>
+                    <tbody>
+                        @foreach ($order->orderItems as $item)
+                            <tr class="border-t">
+                                <td class="px-4 py-2">
+                                    {{ $item->product->name ?? 'Unknown Product' }}
                                 </td>
-                                <td class="px-6 py-4 text-center text-gray-700 dark:text-gray-300">
-                                    ฿{{ number_format($unitPrice, 2) }}
+                                <td class="px-4 py-2 text-center">
+                                    {{ $item->quantity }}
                                 </td>
-                                <td class="px-6 py-4 text-center">
-                                    <span class="px-3 py-1 bg-[#3F72AF] text-white rounded-full text-sm font-semibold">
-                                        × {{ $quantity }}
-                                    </span>
+                                <td class="px-4 py-2 text-right">
+                                    ฿{{ number_format($item->price ?? 0, 2) }}
                                 </td>
-                                <td class="px-6 py-4 text-right font-bold text-gray-700 dark:text-gray-300">
-                                    ฿{{ number_format($subtotal, 2) }}
+                                <td class="px-4 py-2 text-right">
+                                    ฿{{ number_format(($item->price ?? 0) * ($item->quantity ?? 1), 2) }}
                                 </td>
-                                <td class="px-6 py-4">
-                                    <div class="flex flex-col items-center gap-1">
-                                        @foreach($items as $item)
-                                            @if($item->productKey)
-                                                <code class="text-xs bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded font-mono text-gray-700 dark:text-gray-300">
-                                                    {{ $item->productKey->key_code }}
-                                                </code>
-                                            @else
-                                                <span class="text-xs text-gray-400">—</span>
-                                            @endif
+                                <td class="px-4 py-2 text-center">
+                                    @if($item->productKeys && $item->productKeys->count())
+                                        @foreach ($item->productKeys as $key)
+                                            <code class="text-xs bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded font-mono block mb-1">
+                                                {{ $key->key_code }}
+                                            </code>
                                         @endforeach
-                                    </div>
+                                    @else
+                                        <span class="text-gray-400">–</span>
+                                    @endif
                                 </td>
                             </tr>
                         @endforeach
                     </tbody>
-                    <tfoot class="bg-[#F9F7F7] dark:bg-gray-900 border-t-2 border-[#3F72AF]">
-                        <tr>
-                            <td colspan="3" class="px-6 py-4 text-right font-bold text-gray-700 dark:text-gray-300">
-                                Total:
-                            </td>
-                            <td class="px-6 py-4 text-right text-2xl font-bold text-[#3F72AF]">
-                                ฿{{ number_format($order->total, 2) }}
-                            </td>
-                            <td></td>
-                        </tr>
-                    </tfoot>
                 </table>
+
             </div>
         </div>
 
@@ -191,7 +139,7 @@
             </div>
             <div class="bg-purple-50 dark:bg-purple-900/20 p-4 rounded-lg border border-purple-200 dark:border-purple-800 text-center">
                 <p class="text-xs text-purple-600 dark:text-purple-400 font-semibold uppercase">Products</p>
-                <p class="text-2xl font-bold text-purple-800 dark:text-purple-300">{{ $groupedItems->count() }}</p>
+                <p class="text-2xl font-bold text-purple-800 dark:text-purple-300">{{ $order->orderItems->count() }}</p>
             </div>
             <div class="bg-green-50 dark:bg-green-900/20 p-4 rounded-lg border border-green-200 dark:border-green-800 text-center">
                 <p class="text-xs text-green-600 dark:text-green-400 font-semibold uppercase">Keys Assigned</p>
