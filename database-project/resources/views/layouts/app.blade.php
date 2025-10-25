@@ -36,7 +36,7 @@
 
     {{-- Main Content --}}
     <main class="py-2">
-        <div class="max-w-5xl mx-auto px-3">
+        <div class="max-w-8xl mx-auto px-3">
             {{ $slot }}
         </div>
     </main>
