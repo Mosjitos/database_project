@@ -13,14 +13,10 @@ use Illuminate\Support\Facades\DB;
 
 class OrderController extends Controller
 {
-    /**
-     * แสดงรายการคำสั่งซื้อทั้งหมด (พร้อมค้นหา + กรอง)
-     */
     public function index(Request $request)
     {
         $query = Order::with('user');
 
-        // 🔍 ค้นหา
         if ($request->filled('search')) {
             $search = trim($request->search);
             $query->where(function ($q) use ($search) {
@@ -32,106 +28,103 @@ class OrderController extends Controller
             });
         }
 
-        // 📦 กรองตามสถานะ
         if ($request->filled('status')) {
             $query->where('status', $request->status);
         }
 
-        // 📅 เรียงตามวันที่ล่าสุด
         $orders = $query->orderByDesc('created_at')->paginate(20);
 
         return view('admin.orders.index', compact('orders'));
     }
 
-    /**
-     * อัปเดตสถานะคำสั่งซื้อ
-     */
-    public function updateStatus(Request $request, $id)
-    {
-        $validated = $request->validate([
-            'status' => 'required|in:pending,paid,complete,cancel',
-        ]);
-
-        $order = Order::with('orderItems.productKey', 'orderItems.product')->findOrFail($id);
-        $oldStatus = $order->status;
-        $newStatus = $validated['status'];
-
-        // ตรวจสอบ: ถ้าเปลี่ยนจากสถานะอื่น → cancel
-        if ($newStatus === 'cancel' && $oldStatus !== 'cancel') {
-            foreach ($order->orderItems as $item) {
-                // คืน key กลับ (ถ้ามี)
-                if ($item->productKey) {
-                    $item->productKey->update([
-                        'is_used' => false,
-                        'assigned_to_order_item_id' => null,
-                    ]);
-                }
-
-                // คืน stock ของสินค้านั้น
-                $item->product->increment('stock', $item->quantity);
-            }
-        }
-
-        // ✏️ อัปเดตสถานะคำสั่งซื้อ
-        $order->update(['status' => $newStatus]);
-
-        return back()->with('success', "✅ Order #{$order->id} status updated from '{$oldStatus}' → '{$newStatus}'.");
-    }
-
-
-    /**
-     * แสดงรายละเอียดคำสั่งซื้อ (หน้า View Details)
-     */
     public function show($id)
     {
         $order = Order::with([
             'user:id,name,email',
-            'orderItems.product:id,name,price',
+            'orderItems.product:id,name,price,platform,image_url',
             'orderItems.productKey:id,key_code'
         ])->findOrFail($id);
 
         return view('admin.orders.show', compact('order'));
     }
 
-    public function destroy($id)
-    {
-        $order = Order::findOrFail($id);
-        $order->delete();
-
-        return back()->with('success', "🗑️ Order #{$order->id} has been deleted successfully.");
-    }
-
     public function edit($id)
     {
-        $order = Order::with(['user', 'orderItems.product'])->findOrFail($id);
+        $order = Order::with(['user', 'orderItems.product', 'orderItems.productKey'])->findOrFail($id);
         return view('admin.orders.edit', compact('order'));
     }
 
     public function update(Request $request, $id)
     {
-        $request->validate([
-            'status' => 'required|in:pending,paid,complete,cancel',
-            'total' => 'required|numeric|min:0',
-        ]);
+        $order = Order::with('orderItems.product')->findOrFail($id);
 
-        $order = Order::findOrFail($id);
-        $order->update([
-            'status' => $request->status,
-            'total' => $request->total,
-        ]);
+        // อัปเดตสถานะออเดอร์ตามที่แอดมินเลือก
+        $order->status = $request->input('status');
+        $order->save();
 
-        return redirect()->route('admin.orders.index')->with('success', "✅ Order #{$order->id} updated successfully!");
+        // ถ้าออเดอร์ถูกทำเป็น complete → assign key ให้อัตโนมัติ
+        if ($order->status === 'complete') {
+            foreach ($order->orderItems as $item) {
+                $availableKeys = \App\Models\ProductKey::where('product_id', $item->product_id)
+                    ->whereNull('assigned_to_order_item_id')
+                    ->where('is_used', false)
+                    ->limit($item->quantity)
+                    ->get();
+
+                if ($availableKeys->count() < $item->quantity) {
+                    \Log::warning("Not enough product keys for product_id: {$item->product_id}");
+                    continue;
+                }
+
+                foreach ($availableKeys as $key) {
+                    $key->assigned_to_order_item_id = $item->id;
+                    $key->is_used = true;
+                    $key->save();
+                }
+            }
+        }
+
+
+
+        return redirect()->route('admin.orders.index')
+            ->with('success', 'Order updated successfully!');
     }
 
-    public function create()
+
+    public function destroy($id)
     {
-        $users = User::orderBy('name')->get();
-        $products = Product::where('stock', '>', 0)->orderBy('name')->get();
-        
-        return response()->json([
-            'users' => $users,
-            'products' => $products
-        ]);
+        try {
+            $order = Order::with('orderItems')->findOrFail($id);
+
+            DB::beginTransaction();
+
+            // Return product keys assigned to this order
+            foreach ($order->orderItems as $item) {
+                ProductKey::where('assigned_to_order_item_id', $item->id)
+                    ->update([
+                        'is_used' => false,
+                        'assigned_to_order_item_id' => null
+                    ]);
+                
+                // Return stock if not cancelled
+                if ($order->status !== 'cancel') {
+                    $item->product->increment('stock', $item->quantity);
+                }
+            }
+
+            $order->orderItems()->delete();
+            $order->delete();
+
+            DB::commit();
+
+            return redirect()->route('admin.orders.index')
+                ->with('success', "Order #{$order->id} has been deleted successfully.");
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return redirect()->back()
+                ->with('error', 'Error deleting order: ' . $e->getMessage());
+        }
     }
 
     public function store(Request $request)
@@ -152,13 +145,11 @@ class OrderController extends Controller
             $total = 0;
             $orderItems = [];
 
-            // คำนวณราคารวมและตรวจสอบสินค้า + stock
             foreach ($products as $productData) {
                 $product = Product::findOrFail($productData['product_id']);
                 $quantity = (int)$productData['quantity'];
                 
-                // ตรวจสอบ stock เพียงพอหรือไม่
-                if ($product->stock < $quantity) {
+                if ($request->status !== 'cancel' && $product->stock < $quantity) {
                     throw new \Exception("Product '{$product->name}' has insufficient stock! Available: {$product->stock}, Requested: {$quantity}");
                 }
 
@@ -168,56 +159,63 @@ class OrderController extends Controller
                 $orderItems[] = [
                     'product_id' => $product->id,
                     'product' => $product,
-                    'unit_price' => $product->price,
+                    'price' => $product->price,
                     'quantity' => $quantity,
                 ];
             }
 
-            // สร้าง Order
+            $subtotal = $total / 1.03;
+            $tax = $total - $subtotal;
+
             $order = Order::create([
                 'user_id' => $user->id,
-                'status' => $request->status,
+                'payment_method_id' => null,
+                'subtotal' => $subtotal,
+                'tax' => $tax,
                 'total' => $total,
+                'status' => $request->status,
             ]);
 
-            // สร้าง Order Items และ assign Product Keys
             foreach ($orderItems as $itemData) {
                 $product = $itemData['product'];
                 $quantity = $itemData['quantity'];
 
-                // หาคีย์ที่ยังไม่ใช้ตามจำนวนที่ต้องการ
-                $availableKeys = ProductKey::where('product_id', $product->id)
-                    ->where('is_used', false)
-                    ->limit($quantity)
-                    ->get();
-
-                if ($availableKeys->count() < $quantity) {
-                    throw new \Exception("Not enough product keys available for '{$product->name}'. Need: {$quantity}, Available: {$availableKeys->count()}");
+                if ($request->status !== 'cancel') {
+                    $product->decrement('stock', $quantity);
                 }
 
-                // สร้าง OrderItem สำหรับแต่ละ key
-                foreach ($availableKeys as $key) {
-                    $key->update(['is_used' => true]);
-                    
-                    $orderItem = OrderItem::create([
-                        'order_id' => $order->id,
-                        'product_id' => $product->id,
-                        'product_key_id' => $key->id,
-                        'unit_price' => $itemData['unit_price'],
-                        'quantity' => 1, // แต่ละ OrderItem = 1 key
-                    ]);
-                    // ผูก ProductKey กับ OrderItem ที่สร้างใหม่
-                    $key->update(['assigned_to_order_item_id' => $orderItem->id]);
-                }
+                // Create OrderItem with full quantity
+                $orderItem = OrderItem::create([
+                    'order_id' => $order->id,
+                    'product_id' => $product->id,
+                    'quantity' => $quantity,
+                    'price' => $itemData['price'],
+                ]);
 
-                // ลด stock
-                $product->decrement('stock', $quantity);
+                // Assign keys if status is complete
+                if ($request->status === 'complete') {
+                    for ($i = 0; $i < $quantity; $i++) {
+                        $productKey = ProductKey::where('product_id', $product->id)
+                            ->where('is_used', false)
+                            ->whereNull('assigned_to_order_item_id')
+                            ->first();
+
+                        if ($productKey) {
+                            $productKey->update([
+                                'is_used' => true,
+                                'assigned_to_order_item_id' => $orderItem->id
+                            ]);
+                        } else {
+                            throw new \Exception("Not enough product keys for {$product->name}");
+                        }
+                    }
+                }
             }
 
             DB::commit();
 
             return redirect()->route('admin.orders.index')
-                ->with('success', "✅ Order #{$order->id} created successfully for {$user->name}! Total: ฿" . number_format($total, 2));
+                ->with('success', "Order #{$order->id} created successfully for {$user->name}! Total: ฿" . number_format($total, 2));
 
         } catch (\Exception $e) {
             DB::rollBack();

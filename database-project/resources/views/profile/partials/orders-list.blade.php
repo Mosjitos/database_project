@@ -115,17 +115,21 @@
                                         ×{{ $item->quantity ?? 1 }}
                                     </td>
                                     <td class="px-4 py-2 text-right text-[#3F72AF] font-semibold">
-                                        ฿{{ number_format($item->unit_price ?? 0, 2) }}
+                                        ฿{{ number_format($item->price ?? 0, 2) }}
                                     </td>
                                     <td class="px-4 py-2 text-center">
-                                        @if($item->productKey)
-                                            <code class="text-xs bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded font-mono text-[#112D4E] dark:text-[#DBE2EF]">
-                                                {{ $item->productKey->key_code ?? 'N/A' }}
-                                            </code>
+                                        @if($item->productKeys->count())
+                                            @foreach ($item->productKeys as $key)
+                                                <code class="text-xs bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded font-mono block mb-1">
+                                                    {{ $key->key_code }}
+                                                </code>
+                                            @endforeach
                                         @else
                                             <span class="text-gray-400">–</span>
                                         @endif
+
                                     </td>
+
                                 </tr>
                             @endforeach
                         </tbody>

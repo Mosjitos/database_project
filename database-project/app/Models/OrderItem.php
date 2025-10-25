@@ -13,10 +13,7 @@ class OrderItem extends Model
         'order_id',
         'product_id',
         'price',
-        'product_key_id',
         'quantity',
-
-        
     ];
 
     public function order()
@@ -29,8 +26,8 @@ class OrderItem extends Model
         return $this->belongsTo(Product::class);
     }
 
-    public function productKey()
+    public function productKeys()
     {
-        return $this->belongsTo(ProductKey::class, 'product_key_id');
+        return $this->hasMany(ProductKey::class, 'assigned_to_order_item_id', 'id');
     }
 }

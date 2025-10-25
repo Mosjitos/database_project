@@ -6,49 +6,70 @@ use Illuminate\Http\Request;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\PaymentMethod;
+use App\Models\Product;
+use App\Models\ProductKey;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class CheckoutController extends Controller
 {
-    // แสดงหน้า checkout
     public function create()
     {
         return view('checkout.index');
     }
 
-    // บันทึกคำสั่งซื้อ
     public function store(Request $request)
     {
-        // Validate input
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|email|max:255',
-            'cardholder_name' => 'required|string|max:255',
-            'card_number' => 'required|string|regex:/^\d{16}$/',
-            'expiry' => 'required|string|regex:/^\d{2}\/\d{2}$/',
-            'cvv' => 'required|string|regex:/^\d{3}$/',
-        ], [
-            'card_number.regex' => 'Card number must be 16 digits',
-            'expiry.regex' => 'Expiry must be in MM/YY format',
-            'cvv.regex' => 'CVV must be 3 digits',
-        ]);
-
         $user = Auth::user();
         $cart = session()->get('cart', []);
 
-        // Check if cart is empty
         if (empty($cart)) {
             return response()->json(['error' => 'Your cart is empty'], 400);
         }
 
         try {
-            // Create Payment Method Record
-            $paymentMethod = PaymentMethod::create([
-                'user_id' => $user->id,
-                'cardholder_name' => $validated['cardholder_name'],
-                'card_number' => encrypt($validated['card_number']),
-                'expiry_date' => $validated['expiry'],
-                'cvv' => encrypt($validated['cvv']),
+            DB::beginTransaction();
+
+            $paymentMethodId = null;
+            $deleteCardAfter = false;
+
+            // Handle payment method
+            if ($request->has('payment_method_id') && $request->payment_method_id !== 'new') {
+                $paymentMethodId = $request->payment_method_id;
+                
+                $paymentMethod = PaymentMethod::where('id', $paymentMethodId)
+                    ->where('user_id', $user->id)
+                    ->first();
+                    
+                if (!$paymentMethod) {
+                    throw new \Exception('Invalid payment method');
+                }
+            } else {
+                $validated = $request->validate([
+                    'cardholder_name' => 'required|string|max:255',
+                    'card_number' => 'required|string|regex:/^\d{13,19}$/',
+                    'expiry' => 'required|string|regex:/^\d{2}\/\d{2}$/',
+                    'cvv' => 'required|string|regex:/^\d{3,4}$/',
+                ]);
+
+                $paymentMethod = PaymentMethod::create([
+                    'user_id' => $user->id,
+                    'cardholder_name' => $validated['cardholder_name'],
+                    'card_number' => encrypt($validated['card_number']),
+                    'expiry_date' => encrypt($validated['expiry']),
+                    'cvv' => encrypt($validated['cvv']),
+                ]);
+
+                $paymentMethodId = $paymentMethod->id;
+
+                if (!$request->has('save_card')) {
+                    $deleteCardAfter = true;
+                }
+            }
+
+            $request->validate([
+                'name' => 'required|string|max:255',
+                'email' => 'required|email|max:255',
             ]);
 
             // Calculate totals
@@ -59,17 +80,25 @@ class CheckoutController extends Controller
             // Create Order
             $order = Order::create([
                 'user_id' => $user->id,
-                'payment_method_id' => $paymentMethod->id,
-                'name' => $validated['name'],
-                'email' => $validated['email'],
+                'payment_method_id' => $paymentMethodId,
                 'subtotal' => $subtotal,
                 'tax' => $tax,
                 'total' => $total,
-                'status' => 'pending',
+                'status' => 'paid',
             ]);
 
-            // Add items to order
+            // Add items to order - CREATE INDIVIDUAL ORDER ITEMS
             foreach ($cart as $item) {
+                $product = Product::find($item['id']);
+                
+                if (!$product || $product->stock < $item['quantity']) {
+                    throw new \Exception('Product out of stock: ' . ($product->name ?? 'Unknown'));
+                }
+
+                // Reduce stock
+                $product->decrement('stock', $item['quantity']);
+
+                // Create single OrderItem with full quantity
                 OrderItem::create([
                     'order_id' => $order->id,
                     'product_id' => $item['id'],
@@ -78,10 +107,14 @@ class CheckoutController extends Controller
                 ]);
             }
 
-            // Clear cart after successful order
             session()->forget('cart');
 
-            // Return JSON response for modal
+            if ($deleteCardAfter) {
+                PaymentMethod::find($paymentMethodId)->delete();
+            }
+
+            DB::commit();
+
             return response()->json([
                 'success' => true,
                 'order_id' => $order->id,
@@ -89,15 +122,15 @@ class CheckoutController extends Controller
             ]);
 
         } catch (\Exception $e) {
+            DB::rollBack();
             return response()->json(['error' => 'Error creating order: ' . $e->getMessage()], 500);
         }
     }
 
     public function show($orderId)
     {
-        $order = Order::with('items.product')->findOrFail($orderId);
+        $order = Order::with('orderItems.product')->findOrFail($orderId);
         
-        // ตรวจสอบว่าเป็นเจ้าของคำสั่งซื้อ
         if ($order->user_id !== Auth::id()) {
             abort(403);
         }
