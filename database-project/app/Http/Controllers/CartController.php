@@ -41,6 +41,7 @@ class CartController extends Controller
                 'cart_id' => $cart->id,
                 'product_id' => $product->id,
                 'quantity' => 1,
+                'image_url' => $product->image_url,
             ]);
         }
 
