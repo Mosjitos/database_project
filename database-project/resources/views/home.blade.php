@@ -6,7 +6,7 @@
 
         <div class="px-6 mx-auto">
 
-            <h1 class="text-3xl font-bold text-white mb-6 text-center"> (ตัวอย่าง) Games</h1>
+            <h1 class="text-3xl font-bold text-white mb-6 text-center"> Coming Soon.</h1>
             {{-- ---------- NEW: Featured Ads Section ---------- --}}
             {{-- This grid matches the layout from your screenshot --}}
             <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-12">
@@ -14,15 +14,16 @@
                 {{-- Left Banner (Spans 1 column) --}}
                 <a href="#" class="relative rounded-lg overflow-hidden h-96 block group">
                     {{-- PUT YOUR LEFT IMAGE URL HERE --}}
-                    <img src="https://placehold.co/400x600/3B82F6/white?text=Your+Left+Photo" 
+                    <img src="{{ asset('img/gyattlefield.png') }}" 
                          alt="Featured Ad 1" 
-                         class="absolute w-full h-full object-cover transition-transform duration-300 group-hover:scale-105">
+                         class="absolute w-auto h-auto object-cover transition-transform duration-300 group-hover:scale-105">
                     {{-- Gradient overlay for text readability --}}
                     <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent"></div>
                     {{-- Content --}}
                     <div class="absolute bottom-0 left-0 p-6">
-                        <h3 class="text-2xl font-bold text-white mb-2">PlayStation</h3>
-                        <span class="text-sm text-white bg-blue-600 px-3 py-1 rounded-full font-semibold">SHOP NOW</span>
+                        <p class="text-gray-200 text-sm">A stunning blend of gyat-scale warfare.</p>
+                        <h3 class="text-2xl font-bold text-white mb-2">GYATTLEFIELD 6</h3>
+                        <span class="text-sm text-white bg-blue-600 px-3 py-1 rounded-full font-semibold">NOT NOW</span>
                     </div>
                 </a>
 
@@ -36,7 +37,7 @@
                     <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent"></div>
                     {{-- Content --}}
                     <div class="absolute bottom-0 left-0 p-6">
-                        <p class="text-gray-200 text-sm">A stunning blend of large-scale warfare.</p>
+                        
                         <h3 class="text-4xl font-bold text-white mb-3">BATTLEFIELD 6</h3>
                         <span class="text-sm text-white bg-red-600 px-4 py-2 rounded-full font-semibold">SHOP NOW</span>
                     </div>
@@ -45,21 +46,23 @@
                 {{-- Right Banner (Spans 1 column) --}}
                 <a href="#" class="relative rounded-lg overflow-hidden h-96 block group">
                     {{-- PUT YOUR RIGHT IMAGE URL HERE --}}
-                    <img src="https://placehold.co/400x600/FBBF24/black?text=Your+Right+Photo" 
+                    <img src="{{ asset('img/pokeymon.png') }}" 
                          alt="Featured Ad 3" 
-                         class="absolute w-full h-full object-cover transition-transform duration-300 group-hover:scale-105">
+                         class="absolute w-auto h-auto object-cover transition-transform duration-300 group-hover:scale-105">
                     {{-- Gradient overlay --}}
                     <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent"></div>
                     {{-- Content --}}
                     <div class="absolute bottom-0 left-0 p-6">
-                        <h3 class="text-2xl font-bold text-white mb-2">Pokémon</h3>
-                        <span class="text-sm text-black bg-yellow-400 px-3 py-1 rounded-full font-semibold">SHOP NOW</span>
+                        <p class="text-gray-200 text-sm">A stunning blend of gyat-scale warfare.</p>
+                        <h3 class="text-2xl font-bold text-white mb-2">Pokéymon</h3>
+                        <span class="text-sm text-black bg-yellow-400 px-3 py-1 rounded-full font-semibold">NOT NOW</span>
                     </div>
                 </a>
                 
             </div>
             {{-- ---------- END: Featured Ads Section ---------- --}}
            
+            <h1 class="text-3xl font-bold text-white mb-6 "> All games</h1>
 
             {{-- ใช้ $products grid จากฐานข้อมูล --}}
 
