@@ -9,7 +9,7 @@ return new class extends Migration {
     {
         Schema::table('orders', function (Blueprint $table) {
             if (!Schema::hasColumn('orders', 'subtotal')) {
-                $table->decimal('subtotal', 10, 2)->after('email');
+                $table->decimal('subtotal', 10, 2)->after('payment_method_id');
             }
         });
     }
