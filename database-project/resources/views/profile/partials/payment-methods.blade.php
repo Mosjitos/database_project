@@ -51,8 +51,6 @@
                             }
                         @endphp
 
-
-                        
                         <img src="{{ $cardLogo }}" alt="Card" class="h-6 w-auto">
                         <div>
                             <p class="text-sm text-[#112D4E] dark:text-gray-200 font-semibold">
@@ -61,7 +59,6 @@
                             <p class="text-xs text-gray-500 dark:text-gray-400">
                                 {{ $method->cardholder_name }} • Expires {{ $expiry }}
                             </p>
-
                         </div>
                     </div>
                     
@@ -84,11 +81,14 @@
     <div class="p-6 bg-white dark:bg-gray-800 rounded-xl w-full max-w-md mx-auto">
         <h2 class="text-xl font-semibold text-[#112D4E] dark:text-[#DBE2EF] mb-4">➕ Add New Card</h2>
         
-        <form action="{{ route('payment-method.store') }}" method="POST" class="space-y-4">
+        <form action="{{ route('payment-method.store') }}" method="POST" class="space-y-4" onsubmit="return syncFormData()">
             @csrf
             
+            {{-- Cardholder Name --}}
             <div>
-                <label class="block text-sm font-medium text-[#112D4E] dark:text-[#DBE2EF] mb-1">Cardholder Name</label>
+                <label class="block text-sm font-medium text-[#112D4E] dark:text-[#DBE2EF] mb-1">
+                    Cardholder Name *
+                </label>
                 <input type="text" name="cardholder_name" placeholder="John Doe" required
                     class="w-full border border-[#DBE2EF] dark:border-gray-700 rounded-md px-3 py-2 text-[#112D4E] dark:text-gray-200 dark:bg-gray-700 focus:ring-[#3F72AF] focus:border-[#3F72AF]" />
                 @error('cardholder_name')
@@ -96,48 +96,108 @@
                 @enderror
             </div>
 
+            {{-- Card Number --}}
             <div>
-                <label class="block text-sm font-medium text-[#112D4E] dark:text-[#DBE2EF] mb-1">Card Number</label>
-                <input type="text" name="card_number" id="card_number" placeholder="1234 5678 9012 3456" required maxlength="19"
+                <label class="block text-sm font-medium text-[#112D4E] dark:text-[#DBE2EF] mb-1">
+                    Card Number *
+                </label>
+                <input type="text" id="card_number_display" placeholder="1234 5678 9012 3456" required maxlength="19"
                     class="w-full border border-[#DBE2EF] dark:border-gray-700 rounded-md px-3 py-2 text-[#112D4E] dark:text-gray-200 dark:bg-gray-700 focus:ring-[#3F72AF] focus:border-[#3F72AF]"
                     oninput="formatCardNumber(this)" />
-
+                <input type="hidden" name="card_number" id="card_number" />
                 @error('card_number')
                     <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
                 @enderror
             </div>
 
+            {{-- Expiry Date & CVV --}}
             <div class="flex gap-3">
                 <div class="flex-1">
-                    <label class="block text-sm font-medium text-[#112D4E] dark:text-[#DBE2EF] mb-1">Expiry Date</label>
-                    <input type="text" name="expiry_date" placeholder="MM/YY" required maxlength="5"
-                        class="w-full border border-[#DBE2EF] dark:border-gray-700 rounded-md px-3 py-2 text-[#112D4E] dark:text-gray-200 dark:bg-gray-700 focus:ring-[#3F72AF] focus:border-[#3F72AF]" />
+                    <label class="block text-sm font-medium text-[#112D4E] dark:text-[#DBE2EF] mb-1">
+                        Expiry Date *
+                    </label>
+                    <input type="text" id="expiry_date_display" placeholder="MM/YY" required maxlength="5"
+                        class="w-full border border-[#DBE2EF] dark:border-gray-700 rounded-md px-3 py-2 text-[#112D4E] dark:text-gray-200 dark:bg-gray-700 focus:ring-[#3F72AF] focus:border-[#3F72AF]"
+                        oninput="formatExpiry(this)" />
+                    <input type="hidden" name="expiry_date" id="expiry_date" />
                     @error('expiry_date')
+                        <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+                
+                <div class="flex-1">
+                    <label class="block text-sm font-medium text-[#112D4E] dark:text-[#DBE2EF] mb-1">
+                        CVV *
+                    </label>
+                    <input type="text" name="cvv" id="cvv" placeholder="123" required maxlength="4"
+                        class="w-full border border-[#DBE2EF] dark:border-gray-700 rounded-md px-3 py-2 text-[#112D4E] dark:text-gray-200 dark:bg-gray-700 focus:ring-[#3F72AF] focus:border-[#3F72AF]"
+                        oninput="formatCVV(this)" />
+                    @error('cvv')
                         <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
                     @enderror
                 </div>
             </div>
 
-            <div class="mt-6 flex justify-end gap-3">
+            {{-- Security Note --}}
+            <div class="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-3">
+                <p class="text-xs text-blue-700 dark:text-blue-300 flex items-start gap-2">
+                    <svg class="w-4 h-4 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
+                    </svg>
+                    <span>Your card information is encrypted and stored securely.</span>
+                </p>
+            </div>
+
+            {{-- Buttons --}}
+            <div class="mt-6 flex justify-end gap-3 border-t border-[#DBE2EF] dark:border-gray-700 pt-4">
                 <button type="button" x-on:click="$dispatch('close')"
-                    class="border border-[#3F72AF] text-[#3F72AF] hover:bg-[#3F72AF] hover:text-white transition px-4 py-2 rounded-lg">
+                    class="border border-[#3F72AF] text-[#3F72AF] hover:bg-[#3F72AF] hover:text-white transition px-4 py-2 rounded-lg font-semibold">
                     Cancel
                 </button>
                 <button type="submit"
                     class="bg-[#3F72AF] hover:bg-[#112D4E] text-white font-semibold px-5 py-2 rounded-lg shadow-md transition">
-                    Save Card
+                    💾 Save Card
                 </button>
             </div>
         </form>
     </div>
+</x-modal>
 
 <script>
+    // Sync data before form submit
+    function syncFormData() {
+        let cardDisplay = document.getElementById('card_number_display');
+        let cardHidden = document.getElementById('card_number');
+        let expiryDisplay = document.getElementById('expiry_date_display');
+        let expiryHidden = document.getElementById('expiry_date');
+        
+        // Remove spaces from card number
+        cardHidden.value = cardDisplay.value.replace(/\s/g, '');
+        
+        // Copy expiry date
+        expiryHidden.value = expiryDisplay.value;
+        
+        return true; // Allow form submission
+    }
+
+    // Format Card Number: 1234 5678 9012 3456
     function formatCardNumber(input) {
-        // ลบทุกช่องว่างออกก่อน
         let value = input.value.replace(/\D/g, '');
-        // จัดรูปแบบเป็นกลุ่มละ 4 ตัว เช่น 4111 1111 1111 1111
         input.value = value.replace(/(.{4})/g, '$1 ').trim();
     }
-</script>
 
-</x-modal>
+    // Format Expiry: MM/YY
+    function formatExpiry(input) {
+        let value = input.value.replace(/\D/g, '');
+        if (value.length >= 2) {
+            input.value = value.substring(0, 2) + '/' + value.substring(2, 4);
+        } else {
+            input.value = value;
+        }
+    }
+
+    // Format CVV: Only numbers
+    function formatCVV(input) {
+        input.value = input.value.replace(/\D/g, '');
+    }
+</script>
