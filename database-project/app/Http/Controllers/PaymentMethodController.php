@@ -36,6 +36,7 @@ class PaymentMethodController extends Controller
         // Encrypt sensitive data
         $validated['card_number'] = Crypt::encryptString($validated['card_number']);
         $validated['expiry_date'] = Crypt::encryptString($validated['expiry_date']);
+        $validated['cvv']  = Crypt::encryptString($request->cvv);
         $validated['user_id'] = Auth::id();
 
         PaymentMethod::create($validated);
