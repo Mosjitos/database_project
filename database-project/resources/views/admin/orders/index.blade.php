@@ -122,6 +122,20 @@
                                         ✏️ Edit
                                     </a>
 
+                                    {{-- ✅ ปุ่ม Complete Order --}}
+                                    @if($order->status !== 'complete' && ($order->status === 'paid'))
+                                        <form action="{{ route('admin.orders.update', $order->id) }}" method="POST" class="inline-block">
+                                            @csrf
+                                            @method('PATCH')
+                                            <input type="hidden" name="status" value="complete">
+                                            <button type="submit"
+                                                class="bg-green-600 hover:bg-green-700 text-white text-xs font-semibold px-3 py-1 rounded shadow transition">
+                                                ✅ Complete
+                                            </button>
+                                        </form>
+                                    @endif
+
+
                                     <form method="POST" action="{{ route('admin.orders.destroy', $order->id) }}" class="inline"
                                         onsubmit="return confirm('Delete order #{{ $order->id }}?')">
                                         @csrf
