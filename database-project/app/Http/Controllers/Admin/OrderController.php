@@ -10,6 +10,8 @@ use App\Models\ProductKey;
 use App\Models\OrderItem;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\OrderCompleteMail;
 
 class OrderController extends Controller
 {
@@ -56,30 +58,75 @@ class OrderController extends Controller
 
     public function update(Request $request, $id)
     {
-        $order = \App\Models\Order::with('orderItems.product')->findOrFail($id);
+        $order = Order::with('orderItems.product')->findOrFail($id);
 
+        $oldStatus = $order->status; // ← เก็บ status เก่า
         $order->status = $request->input('status');
         $order->save();
 
         // Assign product keys อัตโนมัติเมื่อ complete
-        if ($order->status === 'complete') {
-            foreach ($order->orderItems as $item) {
-                $availableKeys = \App\Models\ProductKey::where('product_id', $item->product_id)
-                    ->whereNull('assigned_to_order_item_id')
-                    ->where('is_used', false)
-                    ->limit($item->quantity)
-                    ->get();
+        if ($order->status === 'complete' && $oldStatus !== 'complete') {
+            DB::beginTransaction();
+            
+            try {
+                foreach ($order->orderItems as $item) {
+                    // ดึง keys ที่ assign ไว้แล้ว (จาก checkout)
+                    $assignedKeys = ProductKey::where('assigned_to_order_item_id', $item->id)
+                        ->where('is_used', false)
+                        ->get();
 
-                foreach ($availableKeys as $key) {
-                    $key->assigned_to_order_item_id = $item->id;
-                    $key->is_used = true;
-                    $key->save();
+                    // ถ้ามี keys ที่ assign ไว้แล้ว ให้ mark เป็น used
+                    if ($assignedKeys->count() > 0) {
+                        foreach ($assignedKeys as $key) {
+                            $key->is_used = true;
+                            $key->save();
+                        }
+                    } else {
+                        // ถ้ายังไม่มี keys (กรณีสร้าง order จาก admin) ให้ assign ใหม่
+                        $availableKeys = ProductKey::where('product_id', $item->product_id)
+                            ->whereNull('assigned_to_order_item_id')
+                            ->where('is_used', false)
+                            ->limit($item->quantity)
+                            ->get();
+
+                        if ($availableKeys->count() < $item->quantity) {
+                            throw new \Exception("Not enough keys for {$item->product->name}");
+                        }
+
+                        foreach ($availableKeys as $key) {
+                            $key->assigned_to_order_item_id = $item->id;
+                            $key->is_used = true;
+                            $key->save();
+                        }
+                    }
                 }
+
+                DB::commit();
+
+                // ส่ง Email พร้อม Keys
+                try {
+                    // Load ข้อมูลที่จำเป็นสำหรับ email
+                    $order->load(['user', 'orderItems.product', 'orderItems.productKeys']);
+                    
+                    Mail::to($order->user->email)->send(new OrderCompleteMail($order));
+                    
+                    return redirect()->route('admin.orders.show', $order->id)
+                        ->with('success', '✅ Order completed! Keys sent to ' . $order->user->email);
+                        
+                } catch (\Exception $e) {
+                    return redirect()->route('admin.orders.show', $order->id)
+                        ->with('warning', '⚠️ Order completed but failed to send email: ' . $e->getMessage());
+                }
+
+            } catch (\Exception $e) {
+                DB::rollBack();
+                return redirect()->back()
+                    ->with('error', 'Error completing order: ' . $e->getMessage());
             }
         }
 
         return redirect()->route('admin.orders.show', $order->id)
-            ->with('success', 'Order marked as complete and keys assigned successfully!');
+            ->with('success', 'Order status updated successfully!');
     }
 
     public function destroy($id)
@@ -171,10 +218,6 @@ class OrderController extends Controller
                 $product = $itemData['product'];
                 $quantity = $itemData['quantity'];
 
-                if ($request->status !== 'cancel') {
-                    $product->decrement('stock', $quantity);
-                }
-
                 // Create OrderItem with full quantity
                 $orderItem = OrderItem::create([
                     'order_id' => $order->id,
@@ -183,27 +226,47 @@ class OrderController extends Controller
                     'price' => $itemData['price'],
                 ]);
 
-                // Assign keys if status is complete
-                if ($request->status === 'complete') {
-                    for ($i = 0; $i < $quantity; $i++) {
-                        $productKey = ProductKey::where('product_id', $product->id)
-                            ->where('is_used', false)
-                            ->whereNull('assigned_to_order_item_id')
-                            ->first();
+                // Reserve keys ก่อน (assign แต่ยัง is_used = false)
+                if ($request->status !== 'cancel') {
+                    $availableKeys = ProductKey::where('product_id', $product->id)
+                        ->whereNull('assigned_to_order_item_id')
+                        ->where('is_used', false)
+                        ->limit($quantity)
+                        ->get();
 
-                        if ($productKey) {
-                            $productKey->update([
-                                'is_used' => true,
-                                'assigned_to_order_item_id' => $orderItem->id
-                            ]);
-                        } else {
-                            throw new \Exception("Not enough product keys for {$product->name}");
+                    if ($availableKeys->count() < $quantity) {
+                        throw new \Exception("Not enough product keys for {$product->name}");
+                    }
+
+                    foreach ($availableKeys as $key) {
+                        $key->assigned_to_order_item_id = $orderItem->id;
+                        
+                        // ถ้า status = complete ให้ mark เป็น used ทันที
+                        if ($request->status === 'complete') {
+                            $key->is_used = true;
                         }
+                        
+                        $key->save();
                     }
                 }
             }
 
             DB::commit();
+
+            // ถ้าสร้าง order แล้ว complete เลย ให้ส่ง email ทันที
+            if ($request->status === 'complete') {
+                try {
+                    $order->load(['user', 'orderItems.product', 'orderItems.productKeys']);
+                    Mail::to($order->user->email)->send(new OrderCompleteMail($order));
+                    
+                    return redirect()->route('admin.orders.index')
+                        ->with('success', "✅ Order #{$order->id} created and keys sent to {$user->email}! Total: ฿" . number_format($total, 2));
+                        
+                } catch (\Exception $e) {
+                    return redirect()->route('admin.orders.index')
+                        ->with('warning', "Order #{$order->id} created but failed to send email: " . $e->getMessage());
+                }
+            }
 
             return redirect()->route('admin.orders.index')
                 ->with('success', "Order #{$order->id} created successfully for {$user->name}! Total: ฿" . number_format($total, 2));
