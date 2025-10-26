@@ -73,10 +73,14 @@
                     <div class="bg-slate-900 rounded-xl shadow hover:shadow-lg transition-all duration-300 p-0 mb-6 group">
 
                              @if($game->image_url)
-                                <a href="{{ route('product.show', ['id' => $game->id]) }}">
+                                <a href="{{ route('product.show', ['id' => $game->id]) }}" class="relative block">
                                     <img src="{{ $game->image_url }}" alt="{{ $game->name }}"
                                         class="rounded-tr-md rounded-tl-md w-full h-110 object-cover transition-transform duration-100 group-hover:scale-105">
-                                </a>
+                                        @if($game->discount)
+                                        <span class="absolute bottom-2 right-2 text-sm text-black bg-yellow-400 px-3 py-0 rounded-full font-semibold">{{ $game->discount->discount_percent }}% off</span>
+                                        @endif
+                                    </a>
+                            
                             @else
                                 <div class="w-full bg-gray-200 dark:bg-gray-700 rounded flex items-center justify-center">
                                     <span class="text-8xl text-gray-500">🎮</span>
