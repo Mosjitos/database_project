@@ -90,16 +90,7 @@
 
                         <h2 class="text-xl font-semibold text-white p-4 mb-2">{{ $game->name }}</h2>
 
-                        @if ($game->discount)
-                            @php
-                                $discountedPrice = $game->price * (1 - $game->discount->discount_percent / 100);
-                            @endphp
-                            <p class="text-2xl text-white font-bold p-4">฿{{ number_format($discountedPrice, 2) }}</p>
-
-                        @else
-                            <p class="text-2xl text-white font-bold p-4 ">฿{{ number_format($game->price) }}</p>
-                        @endif
-
+                        <p class="text-2xl text-white font-bold p-4 ">฿{{ number_format($game->price, 2, '.', ',') }}</p>
 
                         <div class="flex gap-2 p-2 mb-2">
 
@@ -111,13 +102,11 @@
 
                             </a>
 
-                            <a href="#"
-
-                               class="flex-1 text-center bg-[#3F72AF] hover:bg-[#112D4E] text-white font-semibold py-2 rounded-lg transition">
-
+                            <button type="button" 
+                                onclick="buyNowHandler(event, '{{ route('cart.add', ['id' => $game->id]) }}')"
+                                class="flex-1 text-center bg-[#3F72AF] hover:bg-[#112D4E] text-white font-semibold py-2 rounded-lg transition">
                                 Buy Now
-
-                            </a>
+                            </button>
 
                         </div>
 
@@ -138,5 +127,32 @@
         </div>
 
     </main>
+
+    <script>
+    function buyNowHandler(event, addToCartUrl) {
+        event.preventDefault();
+        
+        // Add to cart
+        fetch(addToCartUrl, {
+            method: 'GET',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(response => {
+            // Wait 500ms then redirect to checkout
+            setTimeout(() => {
+                window.location.href = '{{ route("checkout.create") }}';
+            }, 500);
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            // Still redirect even if there's an error
+            setTimeout(() => {
+                window.location.href = '{{ route("checkout.create") }}';
+            }, 500);
+        });
+    }
+    </script>
 
 </x-app-layout>
