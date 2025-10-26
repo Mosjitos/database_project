@@ -25,8 +25,7 @@
                         
                         <form id="checkoutForm" method="POST" action="{{ route('checkout.store') }}" class="space-y-5">
                             @csrf
-                            
-                            {{-- Name --}}
+                             {{-- Name --}}
                             <div>
                                 <label class="block text-gray-700 font-semibold mb-2">Name :</label>
                                 <input type="text" name="name" required 
@@ -176,23 +175,35 @@
                             <div class="space-y-4 mb-6 pb-6 border-b border-gray-200">
                                 @foreach($cart as $item)
                                     <div class="flex gap-3">
-                                        <img src="{{ asset('storage/' . ($item['image_url'] ?? 'placeholder.jpg')) }}"
-                                            alt="{{ $item['title'] }}"
-                                            class="w-16 h-16 object-cover rounded"
-                                            onerror="this.src='{{ asset('images/placeholder.jpg') }}'">
+                                        @if(!empty($item['image_url']))
+                                            <img src="{{ asset($item['image_url']) }}"
+                                                alt="{{ $item['title'] }}"
+                                                class="w-16 h-16 object-cover rounded"
+                                                onerror="this.src='{{ asset('images/placeholder.jpg') }}'">
+                                        @else
+                                            <div class="w-16 h-16 bg-gray-200 rounded flex items-center justify-center">
+                                                <span class="text-xs text-gray-500">🎮</span>
+                                            </div>
+                                        @endif
                                         <div class="flex-1">
                                             <p class="font-semibold text-gray-800">{{ $item['title'] }} ×{{ $item['quantity'] }}</p>
-                                            <p class="text-sm text-red-600 font-bold">฿{{ number_format($item['price']) }}</p>
+                                            @if($item['discount'] > 0)
+                                                <p class="text-sm text-gray-600 line-through">฿{{ number_format($item['original_price'], 2, '.', ',') }}</p>
+                                                <p class="text-sm text-red-600">฿{{ number_format($item['price'], 2, '.', ',') }}</p>
+                                                <p class="text-xs text-blue-500">({{ $item['discount'] }}% OFF)</p>
+                                            @else
+                                                <p class="text-sm text-red-600">฿{{ number_format($item['price'], 2, '.', ',') }}</p>
+                                            @endif
                                         </div>
                                     </div>
                                 @endforeach
                             </div>
 
                             <div class="space-y-2">
-                                <div class="flex justify-between text-gray-700"><span>Subtotal</span><span>฿{{ number_format($subtotal) }}</span></div>
-                                <div class="flex justify-between text-gray-700"><span>Tax (3%)</span><span>฿{{ number_format($tax) }}</span></div>
+                                <div class="flex justify-between text-gray-700"><span>Subtotal</span><span>฿{{ number_format($subtotal, 2, '.', ',') }}</span></div>
+                                <div class="flex justify-between text-gray-700"><span>Tax (3%)</span><span>฿{{ number_format($tax, 2, '.', ',') }}</span></div>
                                 <div class="flex justify-between border-t border-gray-300 pt-3 font-bold text-gray-800 text-lg">
-                                    <span>Total</span><span class="text-[#3F72AF] text-2xl">฿{{ number_format($total) }}</span>
+                                    <span>Total</span><span class="text-[#3F72AF] text-2xl">฿{{ number_format($total, 2, '.', ',') }}</span>
                                 </div>
                             </div>
 

@@ -50,20 +50,30 @@ class CartController extends Controller
         $exists = false;
         foreach ($sessionCart as &$item) {
             if ($item['id'] == $product->id) {
-                $item['quantity']++;
+                $item['quantity'] = (int)$item['quantity'] + 1;
                 $exists = true;
                 break;
             }
         }
 
         if (!$exists) {
+            // คำนวณราคาหลังส่วนลด
+            $discountPercent = $product->discount ? $product->discount->discount_percent : 0;
+            $finalPrice = $product->price * (1 - $discountPercent / 100);
+            
+            // จัดการ image_url ให้เป็น absolute path
+            $imageUrl = $product->image_url;
+            if ($imageUrl && !str_starts_with($imageUrl, '/') && !str_starts_with($imageUrl, 'http')) {
+                $imageUrl = '/' . $imageUrl;
+            }
+            
             $sessionCart[] = [
                 'id' => $product->id,
                 'title' => $product->name,
-                'price' => $product->price,
-                'image_url' => $product->image_url,
-                'original_price' => $product->original_price ?? null,
-                'discount' => $product->discount ?? null,
+                'price' => round($finalPrice, 2),
+                'original_price' => round($product->original_price ?? $product->price, 2),
+                'image_url' => $imageUrl,
+                'discount' => $discountPercent,
                 'quantity' => 1,
             ];
         }
@@ -95,8 +105,8 @@ class CartController extends Controller
 
         $sessionCart = session()->get('cart', []);
         foreach ($sessionCart as &$item) {
-            if ($item['id'] == $id && $item['quantity'] < $product->stock) {
-                $item['quantity']++;
+            if ($item['id'] == $id && (int)$item['quantity'] < $product->stock) {
+                $item['quantity'] = (int)$item['quantity'] + 1;
                 break;
             }
         }
@@ -127,8 +137,8 @@ class CartController extends Controller
         $sessionCart = session()->get('cart', []);
         foreach ($sessionCart as $key => &$item) {
             if ($item['id'] == $id) {
-                if ($item['quantity'] > 1) {
-                    $item['quantity']--;
+                if ((int)$item['quantity'] > 1) {
+                    $item['quantity'] = (int)$item['quantity'] - 1;
                 } else {
                     unset($sessionCart[$key]);
                 }
@@ -136,7 +146,6 @@ class CartController extends Controller
             }
         }
         
-        // ✅ Reindex array หลังลบ
         $sessionCart = array_values($sessionCart);
         session()->put('cart', $sessionCart);
 
@@ -159,7 +168,6 @@ class CartController extends Controller
             return $item['id'] != $id;
         });
         
-        // ✅ Reindex array หลังลบ
         $sessionCart = array_values($sessionCart);
         session()->put('cart', $sessionCart);
 
@@ -177,7 +185,7 @@ class CartController extends Controller
         $sessionCart = session()->get('cart', []);
         foreach ($sessionCart as $item) {
             $product = Product::find($item['id']);
-            if ($product && $product->stock < $item['quantity']) {
+            if ($product && $product->stock < (int)$item['quantity']) {
                 return redirect()->back()->with('error', 'One or more products in your cart are out of stock.');
             }
         }
