@@ -21,6 +21,9 @@ Route::get('/', [ProductController::class, 'index'])->name('home');
 // 🔍 Search page (public)
 Route::get('/search', [ProductController::class, 'search'])->name('search');
 
+// หน้าแสดงรายละเอียดสินค้า
+Route::get('/product/{id}', [ProductController::class, 'show'])->name('product.show');
+
 // 🛠 Admin Routes (เฉพาะ admin)
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     
@@ -88,7 +91,7 @@ Route::middleware('auth')->group(function () {
 
     // 🛍️ Products (Test)
     Route::get('/products', [ProductController::class, 'index'])->name('products.index');
-
+    
     // Order
     Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
    
