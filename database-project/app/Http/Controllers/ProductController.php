@@ -11,7 +11,7 @@ class ProductController extends Controller
     // แสดงสินค้าทั้งหมด
     public function index(): View
     {
-        $products = Product::all();
+        $products = Product::with('discount')->get();
         return view('home', compact('products'));
     }
 
@@ -24,9 +24,11 @@ class ProductController extends Controller
             return redirect()->back();
         }
 
-        $products = Product::where('name', 'LIKE', '%' . $query . '%')
-            ->orWhere('description', 'LIKE', '%' . $query . '%')
-            ->get();
+        $products = Product::with('discount') // <-- ADD THIS
+                       ->where(function ($q) use ($query) { // <-- ADD THIS GROUPING
+                           $q->where('name', 'LIKE', '%' . $query . '%');
+                       }) // <-- END GROUPING
+                       ->get();
 
         return view('search-results', compact('products', 'query'));
     }
