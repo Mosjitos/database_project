@@ -90,7 +90,15 @@
 
                         <h2 class="text-xl font-semibold text-white p-4 mb-2">{{ $game->name }}</h2>
 
-                        <p class="text-2xl text-white font-bold p-4 ">฿{{ number_format($game->price, 2, '.', ',') }}</p>
+                        @if ($game->discount)
+                            @php
+                                $discountedPrice = $game->price * (1 - $game->discount->discount_percent / 100);
+                            @endphp
+                            <p class="text-2xl text-white font-bold p-4">฿{{ number_format($discountedPrice, 2) }}</p>
+
+                        @else
+                            <p class="text-2xl text-white font-bold p-4 ">฿{{ number_format($game->price) }}</p>
+                        @endif
 
                         <div class="flex gap-2 p-2 mb-2">
 
