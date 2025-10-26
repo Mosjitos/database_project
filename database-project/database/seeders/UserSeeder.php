@@ -12,11 +12,18 @@ class UserSeeder extends Seeder
         // ลบ user เดิมถ้ามี (กันซ้ำ)
         User::where('email', 'test@example.com')->delete();
 
-        // สร้าง user ทดสอบ
         User::factory()->create([
-            'name' => 'Test User',
+            'name' => 'Tester',
             'email' => 'test@example.com',
-            'password' => bcrypt('password'), // เพิ่ม password ให้เข้าได้จริง
+            'password' => bcrypt('tester'), // เพิ่ม password ให้เข้าได้จริง
+        ]);
+
+        // สร้าง user admin
+        User::factory()->create([
+            'name' => 'Admin',
+            'email' => 'admin@example.com',
+            'password' => bcrypt('admin'), // รหัสผ่านสำหรับ admin
+            'role' => 'admin', // กำหนด role เป็น admin
         ]);
     }
 }

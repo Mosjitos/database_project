@@ -77,7 +77,7 @@
                                     <img src="{{ $game->image_url }}" alt="{{ $game->name }}"
                                         class="rounded-tr-md rounded-tl-md w-full h-110 object-cover transition-transform duration-100 group-hover:scale-105">
                                         @if($game->discount)
-                                        <span class="absolute bottom-2 right-2 text-sm text-black bg-yellow-400 px-3 py-0 rounded-full font-semibold">{{ $game->discount->discount_percent }}% off</span>
+                                        <span class="absolute bottom-2 right-2 text-sm text-white bg-red-600 px-3 py-0 rounded-full font-semibold">{{ $game->discount->discount_percent }}% off</span>
                                         @endif
                                     </a>
                             
@@ -96,7 +96,7 @@
 
                             <a href="{{ Auth::check() ? route('cart.add', ['id' => $game->id]) : route('login') }}"
 
-                               class="flex-1 text-center bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 rounded-lg transition">
+                               class="flex-1 text-center border-2 border-gray-500 hover:border-green-500 hover:text-green-500 text-white-800 font-semibold py-2 rounded-lg transition">
 
                                 ADD
 
