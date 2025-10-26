@@ -45,7 +45,7 @@
                 {{-- จำนวนสินค้าที่เหลือ --}}
                 <div class="flex items-center gap-3">
                     <h3 class="text-lg text-gray-300">Stock:</h3>
-                    @if($product->stock > 10)
+                    @if($product->stock > 5)
                         <span class="font-bold text-green-400 text-xl">{{ $product->stock }}</span>
                         <span class="px-3 py-1 bg-green-500/20 border border-green-500 text-green-400 rounded-lg text-sm font-semibold">
                             ✓ In Stock
