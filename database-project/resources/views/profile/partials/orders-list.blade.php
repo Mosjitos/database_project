@@ -118,6 +118,7 @@
                                         ฿{{ number_format($item->price ?? 0, 2) }}
                                     </td>
                                     <td class="px-4 py-2 text-center">
+                                    @if($order->status === 'complete')
                                         @if($item->productKeys->count())
                                             @foreach ($item->productKeys as $key)
                                                 <code class="text-xs bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded font-mono block mb-1">
@@ -127,8 +128,11 @@
                                         @else
                                             <span class="text-gray-400">–</span>
                                         @endif
+                                    @else
+                                        <span class="text-gray-400 italic">Available after completion</span>
+                                    @endif
+                                </td>
 
-                                    </td>
 
                                 </tr>
                             @endforeach
