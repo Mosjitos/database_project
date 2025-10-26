@@ -135,8 +135,7 @@
                             <td class="px-4 py-3">
                                 <div class="flex items-center gap-3">
                                     @if($product->image_url)
-                                        <img src="{{ $product->image_url }}" alt="{{ $product->name }}" 
-                                            class="w-10 h-10 rounded object-cover">
+                                        <img src="{{ asset($product->image_url) }}" alt="{{ $product->name }}" class="w-10 h-10 rounded object-cover" onerror="this.style.display='none'">
                                     @else
                                         <div class="w-10 h-10 bg-gray-200 dark:bg-gray-700 rounded flex items-center justify-center">
                                             <span class="text-xs text-gray-500">🎮</span>
@@ -238,11 +237,13 @@
 
     {{-- Modal: Add Product --}}
     <x-modal name="add-product" focusable>
-        <div class="p-6 bg-white dark:bg-gray-800 rounded-xl w-full max-w-2xl mx-auto">
+        <div class="p-6 bg-white dark:bg-gray-800 rounded-xl w-full max-w-2xl mx-auto max-h-[90vh] overflow-y-auto">
             <h2 class="text-xl font-semibold text-[#112D4E] dark:text-[#DBE2EF] mb-4">
                 ➕ Add New Product
             </h2>
-            <form action="{{ route('admin.products.store') }}" method="POST" class="space-y-4">
+            
+            {{-- ⚠️ สำคัญ: ต้องมี enctype="multipart/form-data" --}}
+            <form action="{{ route('admin.products.store') }}" method="POST" enctype="multipart/form-data" class="space-y-4">
                 @csrf
                 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -252,7 +253,7 @@
                         </label>
                         <input type="text" name="name" required
                             class="w-full border border-[#DBE2EF] rounded-md px-3 py-2 text-[#112D4E] dark:bg-gray-700 dark:text-white dark:border-gray-600 @error('name') border-red-500 @enderror"
-                            placeholder="e.g., Cyberpunk 2077">
+                            placeholder="e.g., Cyberpunk 2077" value="{{ old('name') }}">
                         @error('name') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
                     </div>
 
@@ -262,7 +263,7 @@
                         </label>
                         <textarea name="description" rows="3"
                             class="w-full border border-[#DBE2EF] rounded-md px-3 py-2 text-[#112D4E] dark:bg-gray-700 dark:text-white dark:border-gray-600"
-                            placeholder="Product description..."></textarea>
+                            placeholder="Product description...">{{ old('description') }}</textarea>
                     </div>
 
                     <div>
@@ -271,11 +272,13 @@
                         </label>
                         <input type="text" name="platform" list="platform-list"
                             class="w-full border border-[#DBE2EF] rounded-md px-3 py-2 text-[#112D4E] dark:bg-gray-700 dark:text-white dark:border-gray-600"
-                            placeholder="Steam, Epic, PSN...">
+                            placeholder="Steam, Epic, PSN..." value="{{ old('platform') }}">
                         <datalist id="platform-list">
                             <option value="Steam">
                             <option value="Epic Games">
                             <option value="Origin">
+                            <option value="PlayStation">
+                            <option value="Xbox">
                         </datalist>
                     </div>
 
@@ -285,7 +288,7 @@
                         </label>
                         <input type="number" name="price" step="0.01" min="0" required
                             class="w-full border border-[#DBE2EF] rounded-md px-3 py-2 text-[#112D4E] dark:bg-gray-700 dark:text-white dark:border-gray-600 @error('price') border-red-500 @enderror"
-                            placeholder="0.00">
+                            placeholder="0.00" value="{{ old('price') }}">
                         @error('price') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
                     </div>
 
@@ -297,23 +300,57 @@
                             class="w-full border border-[#DBE2EF] rounded-md px-3 py-2 text-[#112D4E] dark:bg-gray-700 dark:text-white dark:border-gray-600">
                             <option value="">No Discount</option>
                             @foreach($discounts as $discount)
-                                <option value="{{ $discount->id }}">
+                                <option value="{{ $discount->id }}" {{ old('discount_id') == $discount->id ? 'selected' : '' }}>
                                     {{ $discount->discount_percent }}% Off
                                 </option>
                             @endforeach
                         </select>
                     </div>
 
-                    <div class="md:col-span-2">
-                        <label class="block text-sm font-medium text-[#112D4E] dark:text-[#DBE2EF] mb-1">
-                            Image URL
+                    {{-- 🎨 Product Image Section --}}
+                    <div class="md:col-span-2 border-t border-[#DBE2EF] dark:border-gray-700 pt-4">
+                        <label class="block text-sm font-medium text-[#112D4E] dark:text-[#DBE2EF] mb-2">
+                            🖼️ Product Image
                         </label>
-                        <input type="url" name="image_url"
-                            class="w-full border border-[#DBE2EF] rounded-md px-3 py-2 text-[#112D4E] dark:bg-gray-700 dark:text-white dark:border-gray-600"
-                            placeholder="https://example.com/image.jpg">
-                        <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                            Enter a valid image URL
-                        </p>
+                        
+                        {{-- Option 1: Upload File --}}
+                        <div class="mb-3">
+                            <label class="block text-xs text-gray-600 dark:text-gray-400 mb-1">
+                                📤 Upload Image File (Max: 5MB)
+                            </label>
+                            <input type="file" 
+                                name="image_file" 
+                                id="image_file_upload"
+                                accept="image/jpeg,image/jpg,image/png,image/gif,image/webp"
+                                class="block w-full text-sm text-gray-900 border border-[#DBE2EF] rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-700 dark:border-gray-600 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-[#3F72AF] file:text-white hover:file:bg-[#112D4E] transition"
+                                onchange="previewImageAdd(event)">
+                            @error('image_file')
+                                <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                            @enderror
+                        </div>
+                        
+                        <div class="text-center text-sm text-gray-500 dark:text-gray-400 my-2">OR</div>
+                        
+                        {{-- Option 2: Image URL --}}
+                        <div>
+                            <label class="block text-xs text-gray-600 dark:text-gray-400 mb-1">
+                                🔗 Image URL
+                            </label>
+                            <input type="url" 
+                                name="image_url" 
+                                placeholder="https://example.com/image.jpg"
+                                class="w-full border border-[#DBE2EF] rounded-md px-3 py-2 text-sm text-[#112D4E] dark:bg-gray-700 dark:text-white dark:border-gray-600"
+                                value="{{ old('image_url') }}">
+                            @error('image_url')
+                                <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                            @enderror
+                        </div>
+                        
+                        {{-- Image Preview --}}
+                        <div id="imagePreviewAdd" class="mt-3 hidden">
+                            <p class="text-xs text-gray-600 dark:text-gray-400 mb-1">Preview:</p>
+                            <img id="previewAdd" src="" alt="Preview" class="w-32 h-32 object-cover rounded-lg border-2 border-[#DBE2EF] shadow-md">
+                        </div>
                     </div>
 
                     <div class="md:col-span-2 border-t border-[#DBE2EF] dark:border-gray-700 pt-4">
@@ -325,7 +362,7 @@
                         </p>
                         <input type="number" name="generate_keys" min="0" max="1000" 
                             class="w-full border border-[#DBE2EF] rounded-md px-3 py-2 text-[#112D4E] dark:bg-gray-700 dark:text-white dark:border-gray-600"
-                            placeholder="e.g., 50">
+                            placeholder="e.g., 50" value="{{ old('generate_keys') }}">
                         <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">
                             💡 System will auto-generate unique key codes and set stock automatically
                         </p>
@@ -346,43 +383,33 @@
         </div>
     </x-modal>
 
-    {{-- JavaScript for Bulk Selection --}}
+    {{-- JavaScript for Image Preview --}}
     @push('scripts')
     <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const selectAll = document.getElementById('select-all');
-            const checkboxes = document.querySelectorAll('.product-checkbox');
-            
-            if (selectAll) {
-                selectAll.addEventListener('change', function() {
-                    checkboxes.forEach(cb => cb.checked = this.checked);
-                    updateSelectedProducts();
-                });
+    function previewImageAdd(event) {
+        const file = event.target.files[0];
+        const preview = document.getElementById('previewAdd');
+        const previewContainer = document.getElementById('imagePreviewAdd');
+        
+        if (file) {
+            // Check file size (5MB = 5242880 bytes)
+            if (file.size > 5242880) {
+                alert('File size must be less than 5MB!');
+                event.target.value = '';
+                previewContainer.classList.add('hidden');
+                return;
             }
             
-            checkboxes.forEach(cb => {
-                cb.addEventListener('change', function() {
-                    updateSelectedProducts();
-                    
-                    if (selectAll) {
-                        const allChecked = Array.from(checkboxes).every(c => c.checked);
-                        const someChecked = Array.from(checkboxes).some(c => c.checked);
-                        selectAll.checked = allChecked;
-                        selectAll.indeterminate = someChecked && !allChecked;
-                    }
-                });
-            });
-            
-            function updateSelectedProducts() {
-                const selected = Array.from(checkboxes)
-                    .filter(cb => cb.checked)
-                    .map(cb => cb.value);
-                
-                window.dispatchEvent(new CustomEvent('products-selected', {
-                    detail: selected
-                }));
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                preview.src = e.target.result;
+                previewContainer.classList.remove('hidden');
             }
-        });
+            reader.readAsDataURL(file);
+        } else {
+            previewContainer.classList.add('hidden');
+        }
+    }
     </script>
     @endpush
 </x-app-layout>

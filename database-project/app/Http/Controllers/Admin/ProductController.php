@@ -3,12 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Order;
-use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\ProductKey;
 use App\Models\Discount;
-use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -49,7 +46,6 @@ class ProductController extends Controller
         $platforms = Product::distinct()->pluck('platform')->filter();
         $discounts = Discount::all();
         
-
         return view('admin.products.index', compact('products', 'platforms', 'discounts'));
     }
 
@@ -61,6 +57,7 @@ class ProductController extends Controller
             'price' => 'required|numeric|min:0',
             'platform' => 'nullable|string|max:255',
             'image_url' => 'nullable|url',
+            'image_file' => 'nullable|image|mimes:jpeg,jpg,png,gif,webp|max:5120',
             'stock' => 'nullable|integer|min:0',
             'discount_id' => 'nullable|exists:discount,id',
             'generate_keys' => 'nullable|integer|min:0|max:1000',
@@ -69,12 +66,21 @@ class ProductController extends Controller
         try {
             DB::beginTransaction();
 
+            // Handle image upload
+            $imageUrl = $request->image_url;
+            if ($request->hasFile('image_file')) {
+                $file = $request->file('image_file');
+                $filename = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+                $file->move(public_path('img'), $filename);
+                $imageUrl = 'img/' . $filename;
+            }
+
             $product = Product::create([
                 'name' => $request->name,
                 'description' => $request->description,
                 'price' => $request->price,
                 'platform' => $request->platform,
-                'image_url' => $request->image_url,
+                'image_url' => $imageUrl,
                 'stock' => $request->stock ?? 0,
                 'discount_id' => $request->discount_id,
             ]);
@@ -152,6 +158,7 @@ class ProductController extends Controller
             'price' => 'required|numeric|min:0',
             'platform' => 'nullable|string|max:255',
             'image_url' => 'nullable|url',
+            'image_file' => 'nullable|image|mimes:jpeg,jpg,png,gif,webp|max:5120',
             'stock' => 'nullable|integer|min:0',
             'discount_id' => 'nullable|exists:discount,id',
         ]);
@@ -159,12 +166,30 @@ class ProductController extends Controller
         try {
             $product = Product::findOrFail($id);
             
+            // Handle image upload
+            $imageUrl = $request->image_url;
+            if ($request->hasFile('image_file')) {
+                // Delete old image if exists and is local
+                if ($product->image_url && strpos($product->image_url, asset('img/')) !== false) {
+                    $oldImagePath = public_path('img/' . basename($product->image_url));
+                    if (file_exists($oldImagePath)) {
+                        unlink($oldImagePath);
+                    }
+                }
+                
+                // Upload new image
+                $file = $request->file('image_file');
+                $filename = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+                $file->move(public_path('img'), $filename);
+                $imageUrl = asset('img/' . $filename);
+            }
+            
             $product->update([
                 'name' => $request->name,
                 'description' => $request->description,
                 'price' => $request->price,
                 'platform' => $request->platform,
-                'image_url' => $request->image_url,
+                'image_url' => $imageUrl,
                 'stock' => $request->stock,
                 'discount_id' => $request->discount_id,
             ]);
@@ -182,22 +207,21 @@ class ProductController extends Controller
             $product = Product::findOrFail($id);
             $productName = $product->name;
 
-            // ถ้ามีลูกค้าใช้ key แล้ว ห้ามลบ
             if ($product->orderItems()->count() > 0) {
                 return back()->with('error', "Cannot delete '{$productName}' because it has existing orders!");
             }
 
-            // ลบเฉพาะ key ที่ยังไม่ถูกใช้
+            // Delete image file if exists and is local
+            if ($product->image_url && strpos($product->image_url, asset('img/')) !== false) {
+                $imagePath = public_path('img/' . basename($product->image_url));
+                if (file_exists($imagePath)) {
+                    unlink($imagePath);
+                }
+            }
+
             $usedKeysCount = $product->productKeys()->where('is_used', true)->count();
-            $unusedKeysCount = $product->productKeys()->where('is_used', false)->count();
-            
-            // ลบ key ที่ยังไม่ใช้
             $product->productKeys()->where('is_used', false)->delete();
-            
-            // ลบ cart items
             $product->cartItems()->delete();
-            
-            // ลบ product
             $product->delete();
 
             $message = "Product '{$productName}' deleted successfully!";
@@ -229,11 +253,17 @@ class ProductController extends Controller
                 $product = Product::find($productId);
                 
                 if ($product && $product->orderItems()->count() === 0) {
-                    // นับ used keys ก่อนลบ
+                    // Delete image
+                    if ($product->image_url && strpos($product->image_url, asset('img/')) !== false) {
+                        $imagePath = public_path('img/' . basename($product->image_url));
+                        if (file_exists($imagePath)) {
+                            unlink($imagePath);
+                        }
+                    }
+
                     $usedKeysCount = $product->productKeys()->where('is_used', true)->count();
                     $totalUsedKeys += $usedKeysCount;
                     
-                    // ลบเฉพาะ key ที่ยังไม่ใช้
                     $product->productKeys()->where('is_used', false)->delete();
                     $product->cartItems()->delete();
                     $product->delete();

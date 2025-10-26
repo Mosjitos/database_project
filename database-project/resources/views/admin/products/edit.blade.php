@@ -54,7 +54,8 @@
         </div>
 
         <!-- Edit Form -->
-        <form action="{{ route('admin.products.update', $product->id) }}" method="POST" class="space-y-6">
+        {{-- ⚠️ สำคัญ: เพิ่ม enctype="multipart/form-data" --}}
+        <form action="{{ route('admin.products.update', $product->id) }}" method="POST" enctype="multipart/form-data" class="space-y-6">
             @csrf
             @method('PUT')
 
@@ -164,35 +165,71 @@
                 @endif
             </div>
 
-            <!-- Image -->
+            <!-- Image Section -->
             <div class="bg-white dark:bg-gray-900 p-6 rounded-lg border border-[#DBE2EF] dark:border-gray-700 space-y-4">
                 <h3 class="text-lg font-semibold text-[#112D4E] dark:text-[#DBE2EF] pb-2 border-b border-[#DBE2EF] dark:border-gray-700">
-                    Product Image
+                    🖼️ Product Image
                 </h3>
 
-                <div>
-                    <label class="block text-sm font-medium text-[#112D4E] dark:text-[#DBE2EF] mb-2">
-                        Image URL
-                    </label>
-                    <input type="url" name="image_url" value="{{ $product->image_url }}"
-                        class="w-full border border-[#DBE2EF] rounded-md px-3 py-2 text-[#112D4E] dark:bg-gray-800 dark:text-white dark:border-gray-600 @error('image_url') border-red-500 @enderror"
-                        placeholder="https://example.com/image.jpg">
-                    @error('image_url') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
-                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                        Enter a valid image URL (JPG, PNG, etc.)
-                    </p>
-                </div>
-
+                {{-- Current Image --}}
                 @if($product->image_url)
-                <div class="mt-4">
-                    <p class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Preview:</p>
-                    <img src="{{ $product->image_url }}" alt="{{ $product->name }}"
-                        class="h-40 rounded-lg object-cover shadow-md" onerror="this.style.display='none'; document.getElementById('image-error').style.display='block'">
-                    <div id="image-error" class="h-40 bg-gray-200 dark:bg-gray-700 rounded-lg flex items-center justify-center hidden">
-                        <p class="text-gray-500 dark:text-gray-400">Image failed to load</p>
+                <div class="mb-4">
+                    <p class="text-xs font-semibold text-gray-600 dark:text-gray-400 mb-2">Current Image:</p>
+                    <img src="{{ $product->image_url }}" 
+                         alt="{{ $product->name }}" 
+                         class="w-40 h-40 object-cover rounded-lg border-2 border-[#DBE2EF] shadow-md"
+                         onerror="this.style.display='none'; document.getElementById('current-image-error').style.display='block'">
+                    <div id="current-image-error" class="w-40 h-40 bg-gray-200 dark:bg-gray-700 rounded-lg flex items-center justify-center hidden">
+                        <p class="text-gray-500 dark:text-gray-400 text-sm">Failed to load</p>
                     </div>
                 </div>
                 @endif
+
+                {{-- Option 1: Upload New Image --}}
+                <div>
+                    <label class="block text-sm font-medium text-[#112D4E] dark:text-[#DBE2EF] mb-2">
+                        📤 Upload New Image (Max: 5MB)
+                    </label>
+                    <input type="file" 
+                           name="image_file" 
+                           id="image_file_edit"
+                           accept="image/jpeg,image/jpg,image/png,image/gif,image/webp"
+                           class="block w-full text-sm text-gray-900 border border-[#DBE2EF] rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-700 dark:border-gray-600 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-[#3F72AF] file:text-white hover:file:bg-[#112D4E] transition"
+                           onchange="previewEditImage(event)">
+                    @error('image_file')
+                        <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                    @enderror
+                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                        Supported: JPG, PNG, GIF, WEBP
+                    </p>
+                </div>
+                
+                <div class="text-center text-sm text-gray-500 dark:text-gray-400 my-2">OR</div>
+                
+                {{-- Option 2: Image URL --}}
+                <div>
+                    <label class="block text-sm font-medium text-[#112D4E] dark:text-[#DBE2EF] mb-2">
+                        🔗 Image URL
+                    </label>
+                    <input type="url" 
+                           name="image_url" 
+                           value="{{ $product->image_url }}"
+                           class="w-full border border-[#DBE2EF] rounded-md px-3 py-2 text-[#112D4E] dark:bg-gray-800 dark:text-white dark:border-gray-600 @error('image_url') border-red-500 @enderror"
+                           placeholder="https://example.com/image.jpg">
+                    @error('image_url') 
+                        <span class="text-red-500 text-sm">{{ $message }}</span> 
+                    @enderror
+                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                        Enter a valid image URL or upload a file above
+                    </p>
+                </div>
+
+                {{-- New Image Preview --}}
+                <div id="newImagePreview" class="hidden">
+                    <p class="text-xs font-semibold text-gray-600 dark:text-gray-400 mb-2">New Image Preview:</p>
+                    <img id="previewEdit" src="" alt="New Preview" 
+                         class="w-40 h-40 object-cover rounded-lg border-2 border-green-400 shadow-md">
+                </div>
             </div>
 
             <!-- Action Buttons -->
@@ -230,3 +267,33 @@
         </div>
     </div>
 </x-app-layout>
+
+{{-- JavaScript สำหรับ Edit Page --}}
+@push('scripts')
+<script>
+function previewEditImage(event) {
+    const file = event.target.files[0];
+    const preview = document.getElementById('previewEdit');
+    const previewContainer = document.getElementById('newImagePreview');
+    
+    if (file) {
+        // Check file size (5MB)
+        if (file.size > 5242880) {
+            alert('File size must be less than 5MB!');
+            event.target.value = '';
+            previewContainer.classList.add('hidden');
+            return;
+        }
+        
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            preview.src = e.target.result;
+            previewContainer.classList.remove('hidden');
+        }
+        reader.readAsDataURL(file);
+    } else {
+        previewContainer.classList.add('hidden');
+    }
+}
+</script>
+@endpush
