@@ -25,10 +25,15 @@ class AdminController extends Controller
             ->count();
 
         // ---------- Top 5 สินค้าขายดี ----------
-        $topProducts = Product::withCount('orderItems')
-            ->orderBy('order_items_count', 'desc')
-            ->take(5)
-            ->get();
+        $topProducts = Product::select('products.*')
+        ->selectRaw('SUM(order_items.quantity) as total_units_sold')
+        ->join('order_items', 'products.id', '=', 'order_items.product_id')
+        ->join('orders', 'order_items.order_id', '=', 'orders.id')
+        ->where('orders.status', 'complete') // นับเฉพาะออเดอร์ที่สำเร็จ
+        ->groupBy('products.id')
+        ->orderByDesc('total_units_sold')
+        ->take(5)
+        ->get();
 
         // ---------- ออเดอร์ล่าสุด 5 รายการ ----------
         $recentOrders = Order::with('user')

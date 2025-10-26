@@ -176,7 +176,7 @@
                                 </td>
                                 <td class="px-4 py-3 text-center">
                                     <span class="px-3 py-1 bg-purple-100 dark:bg-purple-900/30 text-purple-800 dark:text-purple-300 rounded-full text-sm font-bold">
-                                        {{ $product->order_items_count }}
+                                        {{ $product->total_units_sold ?? 0 }}
                                     </span>
                                 </td>
                                 <td class="px-4 py-3 text-center">
@@ -195,7 +195,7 @@
                                     @endif
                                 </td>
                                 <td class="px-4 py-3 text-right text-sm font-bold text-gray-700 dark:text-gray-300">
-                                    ฿{{ number_format($product->price * $product->order_items_count, 2) }}
+                                   ฿{{ number_format($product->price * ($product->total_units_sold ?? 0), 2) }}
                                 </td>
                             </tr>
                         @empty
