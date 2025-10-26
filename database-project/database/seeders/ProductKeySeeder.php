@@ -25,16 +25,51 @@ class ProductKeySeeder extends Seeder
         // 🔁 Loop ผ่านสินค้าทั้งหมด
         foreach ($products as $product) {
             for ($i = 0; $i < $keysPerProduct; $i++) {
+                $keyCode = $this->generateUniqueKey();
+                
+                // ตรวจสอบว่า key ซ้ำหรือไม่
+                while (ProductKey::where('key_code', $keyCode)->exists()) {
+                    $keyCode = $this->generateUniqueKey();
+                }
+                
                 ProductKey::create([
                     'product_id' => $product->id,
-                    // 🔑 สร้าง key code แบบสุ่ม (12 ตัวอักษร A–F, 0–9)
-                    'key_code' => strtoupper(substr(md5(uniqid($product->id, true)), 0, 12)),
+                    'key_code' => $keyCode,
                     'is_used' => false,
                 ]);
             }
+            
+            // 📦 อัพเดท stock ของสินค้า
+            $product->stock = ProductKey::where('product_id', $product->id)
+                ->where('is_used', false)
+                ->count();
+            $product->save();
+            
+            $this->command->info("✅ Generated {$keysPerProduct} keys for: {$product->name}");
         }
 
-        // ✅ แสดงข้อความใน console (optional)
-        $this->command->info("🎮 Seeded {$keysPerProduct} keys for each of {$products->count()} products.");
+        // ✅ แสดงข้อความสรุป
+        $totalKeys = ProductKey::count();
+        $this->command->info("🎮 Total: {$totalKeys} keys generated for {$products->count()} products.");
+    }
+    
+    /**
+     * สร้าง key code ในรูปแบบ: XXXX-XXXX-XXXX-XXXX
+     * เหมือนกับใน ProductKeyController
+     */
+    private function generateUniqueKey()
+    {
+        $characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+        $parts = [];
+        
+        for ($i = 0; $i < 4; $i++) {
+            $part = '';
+            for ($j = 0; $j < 4; $j++) {
+                $part .= $characters[rand(0, strlen($characters) - 1)];
+            }
+            $parts[] = $part;
+        }
+        
+        return implode('-', $parts);
     }
 }
