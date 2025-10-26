@@ -28,15 +28,17 @@ class Product extends Model
     }
 
     /**
-     * Get stock from available keys automatically
+     * Stock = Available keys - Reserved keys (assigned but not used)
      */
     public function getStockAttribute($value)
     {
-        // ถ้ามี product keys ให้ใช้จำนวน available keys เป็น stock
-        $keysCount = $this->productKeys()->count();
-        
-        if ($keysCount > 0) {
-            return $this->productKeys()->where('is_used', false)->count();
+        // ถ้ามี product keys ให้นับจาก available keys
+        if ($this->productKeys()->count() > 0) {
+            // นับ keys ที่ยังไม่ถูก assign
+            return $this->productKeys()
+                ->whereNull('assigned_to_order_item_id')
+                ->where('is_used', false)
+                ->count();
         }
         
         // ถ้าไม่มี keys ให้ใช้ค่า stock ปกติ

@@ -106,16 +106,32 @@ class CheckoutController extends Controller
                     throw new \Exception('Product out of stock: ' . ($product->name ?? 'Unknown'));
                 }
 
-                // Reduce stock
-                $product->decrement('stock', $item['quantity']);
-
                 // Create single OrderItem with full quantity
-                OrderItem::create([
+                $orderItem = OrderItem::create([
                     'order_id' => $order->id,
                     'product_id' => $item['id'],
                     'quantity' => $item['quantity'],
                     'price' => $item['price'],
                 ]);
+
+                // Reserve keys (assign แต่ยัง is_used = false)
+                 $availableKeys = ProductKey::where('product_id', $product->id)
+                    ->whereNull('assigned_to_order_item_id')
+                    ->where('is_used', false)
+                    ->limit($item['quantity'])
+                    ->get();
+
+                    if ($availableKeys->count() < $item['quantity']) {
+                        throw new \Exception('Not enough keys for: ' . $product->name);
+                    }
+
+                    // ✅ Assign keys to order item
+                    foreach ($availableKeys as $key) {
+                        $key->update([
+                            'assigned_to_order_item_id' => $orderItem->id,
+                            // is_used ยังเป็น false (ลูกค้ายังไม่ได้รับ)
+                        ]);
+                }
             }
 
             session()->forget('cart');

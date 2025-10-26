@@ -174,14 +174,19 @@
                                 @endif
                             </td>
                             <td class="px-4 py-3 text-sm">
-                                @php
-                                    $totalKeys = $product->productKeys()->count();
-                                    $usedKeys = $product->productKeys()->where('is_used', true)->count();
-                                    $availableKeys = $totalKeys - $usedKeys;
-                                @endphp
-                                <span class="px-2.5 py-1 text-blue-800 bg-blue-100 dark:bg-blue-700/30 dark:text-blue-300 rounded-full text-xs font-semibold">
-                                    {{ $availableKeys }}/{{ $totalKeys }}
-                                </span>
+                                @if($product->productKeys()->count() > 0)
+                                    @php
+                                        $availableKeys = $product->productKeys()->where('is_used', false)->count();
+                                        $totalKeys = $product->productKeys()->count();
+                                    @endphp
+                                    <span class="px-2.5 py-1 text-blue-800 bg-blue-100 dark:bg-blue-700/30 dark:text-blue-300 rounded-full text-xs font-semibold">
+                                        {{ $availableKeys }}/{{ $totalKeys }} keys
+                                    </span>
+                                @else
+                                    <span class="px-2.5 py-1 text-gray-600 bg-gray-100 dark:bg-gray-700/30 dark:text-gray-400 rounded-full text-xs font-semibold">
+                                        No keys
+                                    </span>
+                                @endif
                             </td>
                             <td class="px-4 py-3 text-center">
                                 <div class="flex items-center justify-center gap-1 flex-wrap">
