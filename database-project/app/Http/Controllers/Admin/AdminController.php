@@ -15,7 +15,7 @@ class AdminController extends Controller
         $productsCount = Product::count();
         $completedOrdersCount = Order::where('status', 'complete')->count();
         $totalOrders = Order::count();
-        $totalRevenue = Order::where('status', 'complete')->sum('total');
+        $totalRevenue = Order::whereIn('status', ['paid', 'complete'])->sum('total');
 
         // ---------- ลูกค้าซื้อซ้ำ ----------
         $repeatCustomers = DB::table('orders')
@@ -29,7 +29,7 @@ class AdminController extends Controller
         ->selectRaw('SUM(order_items.quantity) as total_units_sold')
         ->join('order_items', 'products.id', '=', 'order_items.product_id')
         ->join('orders', 'order_items.order_id', '=', 'orders.id')
-        ->where('orders.status', 'complete') // นับเฉพาะออเดอร์ที่สำเร็จ
+        ->whereIn('orders.status', ['paid', 'complete'])
         ->groupBy('products.id')
         ->orderByDesc('total_units_sold')
         ->take(5)
