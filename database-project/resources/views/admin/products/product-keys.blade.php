@@ -150,14 +150,19 @@
                             </td>
                             <td class="px-4 py-3 text-sm">
                                 @if ($key->is_used)
-                                    <span class="px-2.5 py-1 text-red-800 bg-red-100 dark:bg-red-700/30 dark:text-red-300 rounded-full text-xs font-semibold">
-                                        ✓ Used (No Reuse)
+                                    <span class="px-2.5 py-1 text-red-800 bg-red-100 rounded-full text-xs font-semibold">
+                                        ✓ Used
+                                    </span>
+                                @elseif ($key->assigned_to_order_item_id)
+                                    <span class="px-2.5 py-1 text-yellow-800 bg-yellow-100 rounded-full text-xs font-semibold">
+                                        ⏳ Reserved
                                     </span>
                                 @else
-                                    <span class="px-2.5 py-1 text-green-800 bg-green-100 dark:bg-green-700/30 dark:text-green-300 rounded-full text-xs font-semibold">
+                                    <span class="px-2.5 py-1 text-green-800 bg-green-100 rounded-full text-xs font-semibold">
                                         ○ Available
                                     </span>
                                 @endif
+
                             </td>
                             <td class="px-4 py-3 text-sm text-gray-500 dark:text-gray-400">
                                 {{ $key->created_at->format('M d, Y') }}
