@@ -16,9 +16,12 @@
                 
                 @forelse ($products as $game)
                     <div class="bg-slate-900 rounded-xl shadow hover:shadow-lg transition-all duration-300 p-0 mb-6 group">
-                        <div class="overflow-hidden mb-3">
+                        <div class="overflow-hidden mb-3 relative block">
                             <img src="{{ $game->image_url }}" alt="{{ $game->name }}" 
                                  class="rounded-tr-md rounded-tl-md w-full h-110 object-cover transition-transform duration-100 group-hover:scale-105">
+                                @if($game->discount_id)
+                                        <span class="absolute bottom-2 right-2 text-sm text-black bg-yellow-400 px-3 py-0 rounded-full font-semibold">{{ $game->discount->discount_percent }}% off</span>
+                                @endif
                         </div>
                         
                         <h2 class="text-xl font-semibold text-white p-4 mb-2">{{ $game->name }}</h2>
