@@ -76,9 +76,21 @@
                                 <a href="{{ route('product.show', ['id' => $game->id]) }}" class="relative block">
                                     <img src="{{ $game->image_url }}" alt="{{ $game->name }}"
                                         class="rounded-tr-md rounded-tl-md w-full h-110 object-cover transition-transform duration-100 group-hover:scale-105">
+                                        {{-- Discount Badge --}}
                                         @if($game->discount)
-                                        <span class="absolute bottom-2 right-2 text-sm text-white bg-red-600 px-3 py-0 rounded-full font-semibold">{{ $game->discount->discount_percent }}% off</span>
+                                            <span class="absolute bottom-2 right-2 text-sm text-white bg-red-600 px-3 py-0 rounded-full font-semibold">{{ $game->discount->discount_percent }}% off</span>
                                         @endif
+
+                                        {{-- Stock Status Badge --}}
+                                        <div class="absolute bottom-2 left-2">
+                                            @if ($game->stock > 5)
+                                                <span class="text-xs text-white bg-green-500 px-3 py-1 rounded-full font-semibold">In Stock</span>
+                                            @elseif ($game->stock > 0 && $game->stock <= 5)
+                                                <span class="text-xs text-white bg-yellow-500 px-3 py-1 rounded-full font-semibold">Low Stock</span>
+                                            @else
+                                                <span class="text-xs text-white bg-red-500 px-3 py-1 rounded-full font-semibold">Out of Stock</span>
+                                            @endif
+                                        </div>
                                     </a>
                             
                             @else
