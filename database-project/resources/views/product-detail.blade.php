@@ -1,0 +1,48 @@
+<x-app-layout>
+    <main class="bg-[#112D4E] min-h-screen py-12">
+        <div class="max-w-6xl mx-auto flex flex-col md:flex-row gap-10 px-6 text-white">
+
+            {{-- รูปภาพ --}}
+            <div class="w-full md:w-1/3">
+                <img src="{{ asset($product->image_url) }}" alt="{{ $product->name }}" class="rounded-xl shadow-lg w-full">
+            </div>
+
+            {{-- ข้อมูลสินค้า --}}
+            <div class="w-full md:w-2/3">
+                <h1 class="text-4xl font-bold mb-4">{{ $product->name }}</h1>
+                <p class="text-gray-300 text-lg mb-2">{{ $product->platform }}</p>
+
+                {{-- ราคาและส่วนลด --}}
+                <div class="flex items-center gap-4 mb-6">
+                    @if ($discountPercent > 0)
+                        <p class="text-2xl text-gray-400 line-through">฿{{ number_format($product->price, 2) }}</p>
+                        <p class="text-3xl font-bold text-green-400">฿{{ number_format($discountedPrice, 2) }}</p>
+                        <span class="bg-red-600 text-white px-3 py-1 rounded-lg text-sm font-semibold">
+                            -{{ $discountPercent }}% OFF
+                        </span>
+                    @else
+                        <p class="text-3xl font-bold">฿{{ number_format($product->price, 2) }}</p>
+                    @endif
+                </div>
+
+                {{-- ปุ่ม --}}
+                <div class="flex gap-3 mb-8">
+                    <a href="{{ Auth::check() ? route('cart.add', ['id' => $product->id]) : route('login') }}"
+                        class="bg-gray-200 hover:bg-gray-300 text-black px-6 py-3 rounded-lg font-semibold">ADD TO CART</a>
+                    <a href="#" class="bg-green-500 hover:bg-green-600 text-white px-6 py-3 rounded-lg font-semibold">
+                        BUY NOW
+                    </a>
+                </div>
+
+                {{-- รายละเอียด --}}
+                <h2 class="text-2xl font-bold mb-2">Description:</h2>
+                <p class="text-gray-200 mb-6">{{ $product->description }}</p>
+
+                {{-- จำนวนคีย์ที่เหลือ --}}
+                <h3 class="text-lg text-gray-300">Available keys:
+                    <span class="font-bold text-white">{{ $product->productKeys->where('is_used', false)->count() }}</span>
+                </h3>
+            </div>
+        </div>
+    </main>
+</x-app-layout>
