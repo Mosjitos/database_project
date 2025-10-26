@@ -38,10 +38,26 @@
                 <h2 class="text-2xl font-bold mb-2">Description:</h2>
                 <p class="text-gray-200 mb-6">{{ $product->description }}</p>
 
-                {{-- จำนวนคีย์ที่เหลือ --}}
-                <h3 class="text-lg text-gray-300">Available keys:
-                    <span class="font-bold text-white">{{ $product->productKeys->where('is_used', false)->count() }}</span>
-                </h3>
+                {{-- จำนวนสินค้าที่เหลือ --}}
+                <div class="flex items-center gap-3">
+                    <h3 class="text-lg text-gray-300">Stock:</h3>
+                    @if($product->stock > 10)
+                        <span class="font-bold text-green-400 text-xl">{{ $product->stock }}</span>
+                        <span class="px-3 py-1 bg-green-500/20 border border-green-500 text-green-400 rounded-lg text-sm font-semibold">
+                            ✓ In Stock
+                        </span>
+                    @elseif($product->stock > 0)
+                        <span class="font-bold text-yellow-400 text-xl">{{ $product->stock }}</span>
+                        <span class="px-3 py-1 bg-yellow-500/20 border border-yellow-500 text-yellow-400 rounded-lg text-sm font-semibold">
+                            ⚠ Low Stock
+                        </span>
+                    @else
+                        <span class="font-bold text-red-400 text-xl">0</span>
+                        <span class="px-3 py-1 bg-red-500/20 border border-red-500 text-red-400 rounded-lg text-sm font-semibold">
+                            ✕ Out of Stock
+                        </span>
+                    @endif
+                </div>
             </div>
         </div>
     </main>
