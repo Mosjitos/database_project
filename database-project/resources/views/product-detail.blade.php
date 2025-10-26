@@ -29,9 +29,13 @@
                 <div class="flex gap-3 mb-8">
                     <a href="{{ Auth::check() ? route('cart.add', ['id' => $product->id]) : route('login') }}"
                         class="bg-gray-200 hover:bg-gray-300 text-black px-6 py-3 rounded-lg font-semibold">ADD TO CART</a>
-                    <a href="#" class="bg-green-500 hover:bg-green-600 text-white px-6 py-3 rounded-lg font-semibold">
+
+                    {{-- Updated BUY NOW button --}}
+                    <button type="button"
+                        onclick="buyNowHandler(event, '{{ route('cart.add', ['id' => $product->id]) }}')"
+                        class="bg-green-500 hover:bg-green-600 text-white px-6 py-3 rounded-lg font-semibold">
                         BUY NOW
-                    </a>
+                    </button>
                 </div>
 
                 {{-- รายละเอียด --}}
@@ -61,4 +65,31 @@
             </div>
         </div>
     </main>
+
+    <script>
+        function buyNowHandler(event, addToCartUrl) {
+            event.preventDefault();
+
+            // Add to cart
+            fetch(addToCartUrl, {
+                method: 'GET',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(response => {
+                // Wait 500ms then redirect to checkout
+                setTimeout(() => {
+                    window.location.href = '{{ route("checkout.create") }}';
+                }, 500);
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                // Still redirect even if there's an error
+                setTimeout(() => {
+                    window.location.href = '{{ route("checkout.create") }}';
+                }, 500);
+            });
+        }
+    </script>
 </x-app-layout>
