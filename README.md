@@ -21,3 +21,8 @@
 
 - วิธีpullแบบได้100% ให้พิมพ์ในterminalว่า git pull origin main
 - วิธีreset ดาต้าเบส ให้พิมพ์ในterminalว่า ./vendor/bin/sail artisan migrate:fresh
+
+คำสั่ง seed ข้อมูล: user, product, product_key, discount
+- กรุณาทำเมื่อเริ่มโปรเจคใหม่ๆก่อนใส่ข้อมูลอื่นๆ
+- `./vendor/bin/sail artisan migrate:fresh --seed`
+หมายเหตุ: มันคือการล้างข้อมูลเดิมทั้งหมด -> สร้างตารางใหม่ทั้งหมด -> ใส่ข้อมูลที่กำหนดไว้ลงไป
