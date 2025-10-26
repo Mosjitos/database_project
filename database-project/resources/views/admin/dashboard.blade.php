@@ -45,8 +45,8 @@
                 <p class="text-3xl font-bold text-blue-800 dark:text-blue-300 mt-1">{{ $completedOrdersCount }}</p>
             </div>
             <div class="bg-gradient-to-br from-green-50 to-green-100 dark:from-green-900/20 dark:to-green-800/20 p-4 rounded-lg border border-green-200 dark:border-green-800">
-                <p class="text-xs text-green-600 dark:text-green-400 font-semibold uppercase">Pending Orders</p>
-                <p class="text-3xl font-bold text-green-800 dark:text-green-300 mt-1">{{ \App\Models\Order::where('status', 'pending')->count() }}</p>
+                <p class="text-xs text-green-600 dark:text-green-400 font-semibold uppercase">Paid Orders</p>
+                <p class="text-3xl font-bold text-green-800 dark:text-green-300 mt-1">{{ \App\Models\Order::where('status', 'paid')->count() }}</p>
             </div>
             <div class="bg-gradient-to-br from-purple-50 to-purple-100 dark:from-purple-900/20 dark:to-purple-800/20 p-4 rounded-lg border border-purple-200 dark:border-purple-800">
                 <p class="text-xs text-purple-600 dark:text-purple-400 font-semibold uppercase">Keys Available</p>
