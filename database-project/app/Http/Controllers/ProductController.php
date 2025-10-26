@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\Product;
+use App\Models\Product; // <-- IMPORTANT: Import your Product/Game model
 use Illuminate\View\View;
 
 class ProductController extends Controller
@@ -28,6 +28,7 @@ class ProductController extends Controller
             ->orWhere('description', 'LIKE', '%' . $query . '%')
             ->get();
 
-        return view('products.search-results', compact('products', 'query'));
+        return view('search-results', compact('products', 'query'));
     }
+
 }

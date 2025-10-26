@@ -15,12 +15,24 @@
 
             {{-- ---------- Center: Search Bar ---------- --}}
             <div class="flex-1 mx-6 hidden sm:flex justify-center">
+                
+                {{-- This form submits to your 'search' route --}}
                 <form action="{{ route('search') }}" method="GET" class="w-full max-w-md relative">
                     <input type="text" name="q"
-                        placeholder="Search games..."
-                        class="w-full rounded-full border border-[#DBE2EF] bg-[#F9F7F7] text-gray-800 px-4 py-2 pl-10 focus:ring-2 focus:ring-[#DBE2EF] focus:outline-none"
+                        placeholder="Search by title..."
+                        {{-- 
+                            CLASSES CHANGED: 
+                            - bg-slate-700 (darker)
+                            - text-gray-100 (light text)
+                            - placeholder-gray-400 (light placeholder)
+                            - border-slate-600
+                            - focus:ring-blue-500 (brighter focus)
+                        --}}
+                        class="w-full rounded-full border border-slate-600 bg-slate-700 text-gray-100 placeholder-gray-400 px-4 py-2 pl-10 focus:ring-2 focus:ring-blue-500 focus:outline-none"
                         value="{{ request('q') }}">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 absolute left-3 top-2.5 text-gray-500"
+                    
+                    {{-- Icon (changed text-gray-500 to text-gray-400) --}}
+                    <svg xmlns="[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)" class="w-5 h-5 absolute left-3 top-2.5 text-gray-400"
                         fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
