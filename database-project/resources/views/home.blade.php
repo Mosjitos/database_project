@@ -30,7 +30,7 @@
                 {{-- Middle Banner (Spans 2 columns on large screens) --}}
                 <a href="#" class="relative rounded-lg overflow-hidden h-96 block lg:col-span-2 group">
                     {{-- PUT YOUR MAIN IMAGE URL HERE --}}
-                    <img src="https://placehold.co/800x600/1F2937/white?text=Your+Main+Photo+(Battlefield)" 
+                    <img src="{{ asset('img/banner.png') }}" 
                          alt="Featured Ad 2" 
                          class="absolute w-full h-full object-cover transition-transform duration-300 group-hover:scale-105">
                     {{-- Gradient overlay --}}
@@ -38,7 +38,7 @@
                     {{-- Content --}}
                     <div class="absolute bottom-0 left-0 p-6">
                         
-                        <h3 class="text-4xl font-bold text-white mb-3">BATTLEFIELD 6</h3>
+                        <h3 class="text-4xl font-bold text-white mb-3">Key Game</h3>
                         <span class="text-sm text-white bg-red-600 px-4 py-2 rounded-full font-semibold">SHOP NOW</span>
                     </div>
                 </a>
@@ -46,14 +46,14 @@
                 {{-- Right Banner (Spans 1 column) --}}
                 <a href="#" class="relative rounded-lg overflow-hidden h-96 block group">
                     {{-- PUT YOUR RIGHT IMAGE URL HERE --}}
-                    <img src="{{ asset('img/pokeymon.png') }}" 
+                    <img src="{{ asset('img/pokemon.png') }}" 
                          alt="Featured Ad 3" 
                          class="absolute w-auto h-auto object-cover transition-transform duration-300 group-hover:scale-105">
                     {{-- Gradient overlay --}}
                     <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent"></div>
                     {{-- Content --}}
                     <div class="absolute bottom-0 left-0 p-6">
-                        <p class="text-gray-200 text-sm">A stunning blend of gyat-scale warfare.</p>
+                        <p class="text-gray-200 text-sm">My only skill is making this face.</p>
                         <h3 class="text-2xl font-bold text-white mb-2">Pokéymon</h3>
                         <span class="text-sm text-black bg-yellow-400 px-3 py-1 rounded-full font-semibold">NOT NOW</span>
                     </div>
