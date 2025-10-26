@@ -77,7 +77,7 @@
                                     <img src="{{ $game->image_url }}" alt="{{ $game->name }}"
                                         class="rounded-tr-md rounded-tl-md w-full h-110 object-cover transition-transform duration-100 group-hover:scale-105">
                                         @if($game->discount)
-                                        <span class="absolute bottom-2 right-2 text-sm text-black bg-yellow-400 px-3 py-0 rounded-full font-semibold">{{ $game->discount->discount_percent }}% off</span>
+                                        <span class="absolute bottom-2 right-2 text-sm text-white bg-red-600 px-3 py-0 rounded-full font-semibold">{{ $game->discount->discount_percent }}% off</span>
                                         @endif
                                     </a>
                             
@@ -90,13 +90,26 @@
 
                         <h2 class="text-xl font-semibold text-white p-4 mb-2">{{ $game->name }}</h2>
 
+<<<<<<< HEAD
                         <p class="text-2xl text-white font-bold p-4 ">฿{{ number_format($game->price, 2, '.', ',') }}</p>
+=======
+                        @if ($game->discount)
+                            @php
+                                $discountedPrice = $game->price * (1 - $game->discount->discount_percent / 100);
+                            @endphp
+                            <p class="text-2xl text-white font-bold p-4">฿{{ number_format($discountedPrice, 2) }}</p>
+
+                        @else
+                            <p class="text-2xl text-white font-bold p-4 ">฿{{ number_format($game->price) }}</p>
+                        @endif
+
+>>>>>>> 10ffbab9569cb4d9cfa8a9e266860c5954badd5f
 
                         <div class="flex gap-2 p-2 mb-2">
 
                             <a href="{{ Auth::check() ? route('cart.add', ['id' => $game->id]) : route('login') }}"
 
-                               class="flex-1 text-center bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 rounded-lg transition">
+                               class="flex-1 text-center border-2 border-gray-500 hover:border-green-500 hover:text-green-500 text-white-800 font-semibold py-2 rounded-lg transition">
 
                                 ADD
 
