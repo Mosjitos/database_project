@@ -18,12 +18,30 @@ class CartController extends Controller
             return redirect()->back()->with('error', 'Product not found.');
         }
 
-        if ($product->stock < 1) {
+        // เช็ค stock ตั้งแต่แรก
+        if ($product->stock <= 0) {
             return redirect()->back()->with('error', 'Product is out of stock.');
         }
 
         $user = Auth::user();
         
+        // เช็ค quantity ปัจจุบันใน session cart (แก้ไข: ใช้ == แทน ===)
+        $sessionCart = session()->get('cart', []);
+        $currentQuantityInSession = 0;
+        
+        foreach ($sessionCart as $item) {
+            // ใช้ == เพื่อเปรียบเทียบแบบ loose (ไม่สน type)
+            if ($item['id'] == $id) {
+                $currentQuantityInSession = (int)$item['quantity'];
+                break;
+            }
+        }
+        
+        // เช็คว่า quantity ปัจจุบัน + 1 เกิน stock หรือไม่
+        if (($currentQuantityInSession + 1) > $product->stock) {
+            return redirect()->back()->with('error', 'Not enough stock. Only ' . $product->stock . ' available, you already have ' . $currentQuantityInSession . ' in cart.');
+        }
+
         $cart = Cart::firstOrCreate(['user_id' => $user->id]);
 
         $cartItem = CartItem::where('cart_id', $cart->id)
@@ -31,12 +49,9 @@ class CartController extends Controller
             ->first();
 
         if ($cartItem) {
-            if ($cartItem->quantity < $product->stock) {
-                $cartItem->increment('quantity');
-            } else {
-                return redirect()->back()->with('error', 'Not enough stock for this product.');
-            }
+            $cartItem->increment('quantity');
         } else {
+            // สร้าง item ใหม่
             CartItem::create([
                 'cart_id' => $cart->id,
                 'product_id' => $product->id,
@@ -45,11 +60,11 @@ class CartController extends Controller
             ]);
         }
 
-        $sessionCart = session()->get('cart', []);
-        
+        // อัพเดท session cart
         $exists = false;
         foreach ($sessionCart as &$item) {
-            if ($item['id'] == $product->id) {
+            // ใช้ == แทน ===
+            if ($item['id'] == $id) {
                 $item['quantity'] = (int)$item['quantity'] + 1;
                 $exists = true;
                 break;
@@ -91,6 +106,25 @@ class CartController extends Controller
             return response()->json(['success' => false, 'message' => 'Product not found'], 404);
         }
 
+        // เช็ค quantity ปัจจุบันใน session
+        $sessionCart = session()->get('cart', []);
+        $currentQuantity = 0;
+        
+        foreach ($sessionCart as $item) {
+            if ($item['id'] == $id) {
+                $currentQuantity = (int)$item['quantity'];
+                break;
+            }
+        }
+        
+        // เช็คว่า quantity + 1 เกิน stock หรือไม่
+        if (($currentQuantity + 1) > $product->stock) {
+            return response()->json([
+                'success' => false, 
+                'message' => 'Not enough stock. Only ' . $product->stock . ' available.'
+            ], 400);
+        }
+
         $cart = Cart::where('user_id', $user->id)->first();
         
         if ($cart) {
@@ -98,18 +132,19 @@ class CartController extends Controller
                 ->where('product_id', $id)
                 ->first();
 
-            if ($cartItem && $cartItem->quantity < $product->stock) {
+            if ($cartItem) {
                 $cartItem->increment('quantity');
             }
         }
 
-        $sessionCart = session()->get('cart', []);
+        // อัพเดท session cart
         foreach ($sessionCart as &$item) {
-            if ($item['id'] == $id && (int)$item['quantity'] < $product->stock) {
+            if ($item['id'] == $id) {
                 $item['quantity'] = (int)$item['quantity'] + 1;
                 break;
             }
         }
+        
         session()->put('cart', $sessionCart);
 
         return response()->json(['success' => true, 'cart' => array_values($sessionCart)]);
