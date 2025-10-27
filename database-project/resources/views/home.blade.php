@@ -86,7 +86,7 @@
                                             @if ($game->stock > 5)
                                                 <span class="text-xs text-white bg-green-500 px-3 py-1 rounded-full font-semibold">In Stock</span>
                                             @elseif ($game->stock > 0 && $game->stock <= 5)
-                                                <span class="text-xs text-white bg-yellow-500 px-3 py-1 rounded-full font-semibold">Low Stock</span>
+                                                <span class="text-xs text-white bg-yellow-500 px-3 py-1 rounded-full font-semibold">Low Stock ({{ $game->stock }} left)</span>
                                             @else
                                                 <span class="text-xs text-white bg-red-500 px-3 py-1 rounded-full font-semibold">Out of Stock</span>
                                             @endif
@@ -114,19 +114,30 @@
 
                         <div class="flex gap-2 p-2 mb-2">
 
-                            <a href="{{ Auth::check() ? route('cart.add', ['id' => $game->id]) : route('login') }}"
+                            @if($game->stock <= 0)
+                                {{-- ปุ่มเมื่อของหมด --}}
+                                <button disabled
+                                    class="flex-1 text-center bg-gray-600 text-gray-400 font-semibold py-2 rounded-lg cursor-not-allowed opacity-60">
+                                    Out of Stock
+                                </button>
+                                
+                                <button disabled
+                                    class="flex-1 text-center bg-gray-600 text-gray-400 font-semibold py-2 rounded-lg cursor-not-allowed opacity-60">
+                                    Can't Buy
+                                </button>
+                            @else
+                                {{-- ปุ่มปกติเมื่อมีของ --}}
+                                <a href="{{ Auth::check() ? route('cart.add', ['id' => $game->id]) : route('login') }}"
+                                   class="flex-1 text-center border-2 border-gray-500 hover:border-green-500 hover:text-green-500 text-white-800 font-semibold py-2 rounded-lg transition">
+                                    ADD
+                                </a>
 
-                               class="flex-1 text-center border-2 border-gray-500 hover:border-green-500 hover:text-green-500 text-white-800 font-semibold py-2 rounded-lg transition">
-
-                                ADD
-
-                            </a>
-
-                            <button type="button" 
-                                onclick="buyNowHandler(event, '{{ route('cart.add', ['id' => $game->id]) }}')"
-                                class="flex-1 text-center bg-[#3F72AF] hover:bg-[#112D4E] text-white font-semibold py-2 rounded-lg transition">
-                                Buy Now
-                            </button>
+                                <button type="button" 
+                                    onclick="buyNowHandler(event, '{{ route('cart.add', ['id' => $game->id]) }}')"
+                                    class="flex-1 text-center bg-[#3F72AF] hover:bg-[#112D4E] text-white font-semibold py-2 rounded-lg transition">
+                                    Buy Now
+                                </button>
+                            @endif
 
                         </div>
 
