@@ -3,7 +3,7 @@
         <div class="max-w-6xl mx-auto px-6">
             {{-- Header Link --}}
             <a href="{{ route('home') }}" class="text-white hover:text-[#DBE2EF] font-semibold mb-8 block">
-                ← View Cart
+                ← Home Page
             </a>
 
             {{-- Error Messages --}}

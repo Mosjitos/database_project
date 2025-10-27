@@ -27,16 +27,49 @@
 
                 {{-- ปุ่ม --}}
                 <div class="flex gap-3 mb-8">
-                    <a href="{{ Auth::check() ? route('cart.add', ['id' => $product->id]) : route('login') }}"
-                        class="bg-gray-200 hover:bg-gray-300 text-black px-6 py-3 rounded-lg font-semibold">ADD TO CART</a>
+                    @if($product->stock <= 0)
+                        {{-- ปุ่มเมื่อของหมด --}}
+                        <button disabled
+                            class="bg-gray-600 text-gray-400 px-6 py-3 rounded-lg font-semibold cursor-not-allowed opacity-60 flex-1">
+                            OUT OF STOCK
+                        </button>
 
-                    {{-- Updated BUY NOW button --}}
-                    <button type="button"
-                        onclick="buyNowHandler(event, '{{ route('cart.add', ['id' => $product->id]) }}')"
-                        class="bg-green-500 hover:bg-green-600 text-white px-6 py-3 rounded-lg font-semibold">
-                        BUY NOW
-                    </button>
+                        <button disabled
+                            class="bg-gray-600 text-gray-400 px-6 py-3 rounded-lg font-semibold cursor-not-allowed opacity-60 flex-1">
+                            CAN'T BUY
+                        </button>
+                    @else
+                        {{-- ปุ่มปกติเมื่อมีของ --}}
+                        <a href="{{ Auth::check() ? route('cart.add', ['id' => $product->id]) : route('login') }}"
+                            class="bg-gray-200 hover:bg-gray-300 text-black px-6 py-3 rounded-lg font-semibold transition duration-200">
+                            ADD TO CART
+                        </a>
+
+                        <button type="button"
+                            onclick="buyNowHandler(event, '{{ route('cart.add', ['id' => $product->id]) }}')"
+                            class="bg-green-500 hover:bg-green-600 text-white px-6 py-3 rounded-lg font-semibold transition duration-200">
+                            BUY NOW
+                        </button>
+                    @endif
                 </div>
+
+                {{-- คำเตือนเมื่อ Low Stock --}}
+                @if($product->stock > 0 && $product->stock <= 5)
+                    <div class="bg-yellow-500/10 border-l-4 border-yellow-500 p-4 mb-6 rounded">
+                        <p class="text-yellow-400 font-semibold">
+                            ⚠️ Only {{ $product->stock }} item(s) left in stock! Order soon.
+                        </p>
+                    </div>
+                @endif
+
+                {{-- คำเตือนเมื่อหมดสต๊อก --}}
+                @if($product->stock <= 0)
+                    <div class="bg-red-500/10 border-l-4 border-red-500 p-4 mb-6 rounded">
+                        <p class="text-red-400 font-semibold">
+                            ✕ This product is currently out of stock.
+                        </p>
+                    </div>
+                @endif
 
                 {{-- รายละเอียด --}}
                 <h2 class="text-2xl font-bold mb-2">Description:</h2>
