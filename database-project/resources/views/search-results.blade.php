@@ -28,6 +28,17 @@
                                         {{ $game->discount->discount_percent }}% OFF
                                     </span>
                                 @endif
+
+                                {{-- Stock Status Badge --}}
+                                <div class="absolute bottom-2 left-2">
+                                    @if ($game->stock > 5)
+                                        <span class="text-xs text-white bg-green-500 px-3 py-1 rounded-full font-semibold">In Stock</span>
+                                    @elseif ($game->stock > 0 && $game->stock <= 5)
+                                        <span class="text-xs text-white bg-yellow-500 px-3 py-1 rounded-full font-semibold">Low Stock ({{ $game->stock }} left)</span>
+                                    @else
+                                        <span class="text-xs text-white bg-red-500 px-3 py-1 rounded-full font-semibold">Out of Stock</span>
+                                    @endif
+                                </div>
                             </a>
                         @else
                             <div class="w-full h-56 bg-gray-700 rounded-tr-md rounded-tl-md flex items-center justify-center">
@@ -55,16 +66,30 @@
 
                             {{-- Buttons --}}
                             <div class="flex gap-2">
-                                <a href="{{ Auth::check() ? route('cart.add', ['id' => $game->id]) : route('login') }}"
-                                   class="flex-1 text-center border-2 border-gray-600 hover:border-green-500 hover:text-green-500 text-white font-semibold py-2 rounded-lg transition">
-                                    ADD
-                                </a>
-                                
-                                <button type="button" 
-                                    onclick="buyNowHandler(event, '{{ route('cart.add', ['id' => $game->id]) }}')"
-                                    class="flex-1 text-center bg-green-500 hover:bg-green-600 text-white font-semibold py-2 rounded-lg transition">
-                                    BUY NOW
-                                </button>
+                                @if($game->stock <= 0)
+                                    {{-- ปุ่มเมื่อของหมด --}}
+                                    <button disabled
+                                        class="flex-1 text-center bg-gray-600 text-gray-400 font-semibold py-2 rounded-lg cursor-not-allowed opacity-60">
+                                        Out of Stock
+                                    </button>
+                                    
+                                    <button disabled
+                                        class="flex-1 text-center bg-gray-600 text-gray-400 font-semibold py-2 rounded-lg cursor-not-allowed opacity-60">
+                                        Can't Buy
+                                    </button>
+                                @else
+                                    {{-- ปุ่มปกติเมื่อมีของ --}}
+                                    <a href="{{ Auth::check() ? route('cart.add', ['id' => $game->id]) : route('login') }}"
+                                       class="flex-1 text-center border-2 border-gray-600 hover:border-green-500 hover:text-green-500 text-white font-semibold py-2 rounded-lg transition">
+                                        ADD
+                                    </a>
+                                    
+                                    <button type="button" 
+                                        onclick="buyNowHandler(event, '{{ route('cart.add', ['id' => $game->id]) }}')"
+                                        class="flex-1 text-center bg-green-500 hover:bg-green-600 text-white font-semibold py-2 rounded-lg transition">
+                                        BUY NOW
+                                    </button>
+                                @endif
                             </div>
                         </div>
                     </div>
