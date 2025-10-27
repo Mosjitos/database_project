@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ config('app.name', 'GameKeys Store') }}</title>
+    <title>{{ config('app.name', 'KeyGame') }}</title>
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.bunny.net">
@@ -19,8 +19,8 @@
     {{--  โลโก้ --}}
     <div>
         <a href="/" class="flex flex-col items-center">
-            <x-application-logo class="w-20 h-20 fill-current text-[#DBE2EF]" />
-            <h1 class="mt-2 text-xl font-semibold text-[#F9F7F7]">GameKeys Store</h1>
+            <span class="text-4xl font-bold text-white leading-tight">KeyGame</span>
+            <span class="text-lg font-bold text-white leading-tight">SellingIllegalKey</span>
         </a>
     </div>
 
